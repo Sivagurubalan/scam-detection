@@ -1,0 +1,7 @@
+{
+  "name": "ScamShield AI",
+  "description": "Evidence-based scam detection, phishing verification, PDF and document forensics, and folder batch threat scanning with 3D defense visualization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

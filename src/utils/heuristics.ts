@@ -277,58 +277,58 @@ export function analyzeTextLocally(text: string, type: ContentType): { signals: 
 }
 
 export function scoreToRiskLevel(score: number): RiskLevelInfo {
-  if (score <= 20) {
+  if (score <= 25) {
     return {
       level: 'low',
-      label: 'LOW RISK / SAFE',
-      color: '#22c55e',
-      badgeBg: 'rgba(34, 197, 94, 0.12)',
-      borderColor: 'rgba(34, 197, 94, 0.35)',
-      textColor: '#4ade80',
-      description: 'No significant malicious signals or deceptive patterns detected.',
+      label: 'LOW RISK',
+      color: '#14b8a6',
+      badgeBg: 'rgba(20, 184, 166, 0.12)',
+      borderColor: 'rgba(20, 184, 166, 0.4)',
+      textColor: '#2dd4bf',
+      description: 'No major deceptive patterns detected. Low-risk results do not guarantee absolute safety.',
     };
   }
-  if (score <= 40) {
+  if (score <= 45) {
     return {
       level: 'caution',
-      label: 'CAUTION / ELEVATED',
-      color: '#eab308',
-      badgeBg: 'rgba(234, 179, 8, 0.12)',
-      borderColor: 'rgba(234, 179, 8, 0.35)',
-      textColor: '#facc15',
-      description: 'Mild anomalies or unverified elements detected. Exercise caution.',
+      label: 'SUSPICIOUS',
+      color: '#d97706',
+      badgeBg: 'rgba(217, 119, 6, 0.12)',
+      borderColor: 'rgba(217, 119, 6, 0.42)',
+      textColor: '#fbbf24',
+      description: 'Unverified elements or mild anomalies identified. Verify independently before acting.',
     };
   }
-  if (score <= 60) {
+  if (score <= 65) {
     return {
       level: 'suspicious',
-      label: 'SUSPICIOUS PATTERN',
-      color: '#f97316',
-      badgeBg: 'rgba(249, 115, 22, 0.12)',
-      borderColor: 'rgba(249, 115, 22, 0.35)',
-      textColor: '#fb923c',
-      description: 'Multiple deceptive red flags identified. Do not share funds or credentials.',
+      label: 'SUSPICIOUS',
+      color: '#d97706',
+      badgeBg: 'rgba(217, 119, 6, 0.14)',
+      borderColor: 'rgba(217, 119, 6, 0.5)',
+      textColor: '#fbbf24',
+      description: 'Multiple deceptive indicators identified. Do not share funds or credentials.',
     };
   }
-  if (score <= 80) {
+  if (score <= 82) {
     return {
       level: 'high',
-      label: 'HIGH RISK SCAM',
-      color: '#ef4444',
-      badgeBg: 'rgba(239, 68, 68, 0.14)',
-      borderColor: 'rgba(239, 68, 68, 0.45)',
+      label: 'HIGH RISK',
+      color: '#dc2626',
+      badgeBg: 'rgba(220, 38, 38, 0.14)',
+      borderColor: 'rgba(220, 38, 38, 0.5)',
       textColor: '#f87171',
-      description: 'Strong technical and psychological indicators of fraud and social engineering.',
+      description: 'Strong structural and behavioral indicators consistent with fraud or phishing.',
     };
   }
   return {
     level: 'critical',
-    label: 'CRITICAL DANGER',
+    label: 'HIGH RISK',
     color: '#dc2626',
-    badgeBg: 'rgba(220, 38, 38, 0.2)',
+    badgeBg: 'rgba(220, 38, 38, 0.18)',
     borderColor: 'rgba(220, 38, 38, 0.6)',
-    textColor: '#ef4444',
-    description: 'Active malicious attempt to steal money, account access, or personal identity.',
+    textColor: '#f87171',
+    description: 'Severe deceptive signals detected. Avoid clicking links, replying, or sending payment.',
   };
 }
 

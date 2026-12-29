@@ -198,17 +198,17 @@ Ready for new incident triage. You can type any suspicious message, sender phone
         isExpanded
           ? 'inset-2 sm:inset-6 flex flex-col'
           : 'bottom-4 right-4 sm:right-6 w-[95vw] sm:w-[480px] h-[640px] max-h-[85vh] flex flex-col'
-      } rounded-2xl bg-[#0A0A0A] border border-[#C5A059]/40 shadow-2xl overflow-hidden backdrop-blur-2xl ${className}`}
+      } rounded-2xl bg-[#070B14] border border-[#3B82F6]/40 shadow-2xl overflow-hidden backdrop-blur-2xl ${className}`}
     >
       {/* Top Header */}
-      <div className="p-4 bg-[#12100E] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+      <div className="p-4 bg-[#0B1019] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/30 text-[#E5C378]">
+          <div className="p-2 rounded-xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[#93C5FD]">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-heading text-sm sm:text-base font-bold text-[#F3EFEA]">
+              <h3 className="font-sans text-sm sm:text-base font-bold text-[#F1F5F9]">
                 Incident Protocol & Safety Advisor
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
@@ -216,31 +216,31 @@ Ready for new incident triage. You can type any suspicious message, sender phone
                 Active
               </span>
             </div>
-            <p className="text-[11px] text-[#A09890]">
+            <p className="text-[11px] text-[#94A3B8]">
               Powered by Google Gemini Multi-Turn Defense Engine
             </p>
           </div>
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-1.5 text-[#A09890]">
+        <div className="flex items-center gap-1.5 text-[#94A3B8]">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1.5 rounded-lg hover:bg-white/10 hover:text-[#F3EFEA] transition-colors"
+            className="p-1.5 rounded-lg hover:bg-white/10 hover:text-[#F1F5F9] transition-colors"
             title={isExpanded ? 'Minimize Window' : 'Expand Window'}
           >
             {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
           <button
             onClick={clearChat}
-            className="p-1.5 rounded-lg hover:bg-white/10 hover:text-[#F3EFEA] transition-colors"
+            className="p-1.5 rounded-lg hover:bg-white/10 hover:text-[#F1F5F9] transition-colors"
             title="Reset Conversation"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 hover:text-[#F3EFEA] transition-colors"
+            className="p-1.5 rounded-lg hover:bg-white/10 hover:text-[#F1F5F9] transition-colors"
             title="Close Chat"
           >
             <X className="w-5 h-5" />
@@ -249,19 +249,19 @@ Ready for new incident triage. You can type any suspicious message, sender phone
       </div>
 
       {/* Model Selector Bar */}
-      <div className="px-4 py-2 bg-[#050505] border-b border-white/[0.06] flex items-center justify-between text-xs gap-2 shrink-0">
-        <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#A09890]">
-          <Cpu className="w-3.5 h-3.5 text-[#C5A059]" />
+      <div className="px-4 py-2 bg-[#04060A] border-b border-white/[0.06] flex items-center justify-between text-xs gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#94A3B8]">
+          <Cpu className="w-3.5 h-3.5 text-[#3B82F6]" />
           <span>Active Gemini Model:</span>
         </div>
 
-        <div className="flex items-center gap-1 bg-[#12100E] p-0.5 rounded-lg border border-white/10">
+        <div className="flex items-center gap-1 bg-[#0B1019] p-0.5 rounded-lg border border-white/10">
           <button
             onClick={() => setSelectedModel('gemini-3.1-flash-lite')}
             className={`px-2 py-1 rounded text-[10px] font-mono transition-colors ${
               selectedModel === 'gemini-3.1-flash-lite'
-                ? 'bg-[#C5A059] text-black font-bold shadow-sm'
-                : 'text-[#A09890] hover:text-[#F3EFEA]'
+                ? 'bg-[#3B82F6] text-white font-bold shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
             }`}
             title="Fastest responses for quick awareness"
           >
@@ -271,8 +271,8 @@ Ready for new incident triage. You can type any suspicious message, sender phone
             onClick={() => setSelectedModel('gemini-3.5-flash')}
             className={`px-2 py-1 rounded text-[10px] font-mono transition-colors ${
               selectedModel === 'gemini-3.5-flash'
-                ? 'bg-[#C5A059] text-black font-bold shadow-sm'
-                : 'text-[#A09890] hover:text-[#F3EFEA]'
+                ? 'bg-[#3B82F6] text-white font-bold shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
             }`}
             title="Balanced protocol awareness with search grounding"
           >
@@ -282,8 +282,8 @@ Ready for new incident triage. You can type any suspicious message, sender phone
             onClick={() => setSelectedModel('gemini-3.1-pro-preview')}
             className={`px-2 py-1 rounded text-[10px] font-mono transition-colors ${
               selectedModel === 'gemini-3.1-pro-preview'
-                ? 'bg-[#C5A059] text-black font-bold shadow-sm'
-                : 'text-[#A09890] hover:text-[#F3EFEA]'
+                ? 'bg-[#3B82F6] text-white font-bold shadow-sm'
+                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
             }`}
             title="Deep forensic incident analysis & legal/financial escalation"
           >
@@ -303,7 +303,7 @@ Ready for new incident triage. You can type any suspicious message, sender phone
               className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} space-y-1.5`}
             >
               <div className="flex items-center gap-2 px-1">
-                <span className="text-[10px] font-mono text-[#706860]">
+                <span className="text-[10px] font-mono text-[#64748B]">
                   {isUser ? 'You' : `ScamShield Officer (${msg.modelUsed || selectedModel})`}
                 </span>
                 <span className="text-[9px] font-mono text-[#504840]">
@@ -314,21 +314,21 @@ Ready for new incident triage. You can type any suspicious message, sender phone
               <div
                 className={`p-4 rounded-2xl max-w-[90%] sm:max-w-[85%] text-xs sm:text-sm leading-relaxed ${
                   isUser
-                    ? 'bg-[#C5A059] text-black font-medium rounded-tr-sm shadow-md'
+                    ? 'bg-[#3B82F6] text-white font-medium rounded-tr-sm shadow-md'
                     : msg.isHighRiskProtocol
-                    ? 'bg-[#181410] border border-red-500/30 text-[#F3EFEA] rounded-tl-sm shadow-lg'
-                    : 'bg-[#12100E] border border-white/[0.08] text-[#E0D8D0] rounded-tl-sm shadow-md'
+                    ? 'bg-[#181410] border border-red-500/30 text-[#F1F5F9] rounded-tl-sm shadow-lg'
+                    : 'bg-[#0B1019] border border-white/[0.08] text-[#E2E8F0] rounded-tl-sm shadow-md'
                 }`}
               >
                 {/* Markdown content container */}
-                <div className="prose prose-invert max-w-none text-xs sm:text-sm space-y-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-[#F3EFEA] [&_h3]:mt-1 [&_strong]:text-[#F3EFEA] [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5">
+                <div className="prose prose-invert max-w-none text-xs sm:text-sm space-y-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-[#F1F5F9] [&_h3]:mt-1 [&_strong]:text-[#F1F5F9] [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5">
                   <ReactMarkdown>{msg.content}</ReactMarkdown>
                 </div>
 
                 {/* Grounding Source citations if returned by model */}
                 {msg.groundingSources && msg.groundingSources.length > 0 && (
                   <div className="mt-3 pt-2.5 border-t border-white/10 space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A09890] block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#94A3B8] block">
                       Google Search Grounding Sources:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -338,7 +338,7 @@ Ready for new incident triage. You can type any suspicious message, sender phone
                           href={src.uri}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/40 hover:bg-black/60 text-[10px] font-mono text-[#C5A059] hover:underline border border-white/5"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/40 hover:bg-black/60 text-[10px] font-mono text-[#3B82F6] hover:underline border border-white/5"
                         >
                           <span className="truncate max-w-[140px]">{src.title}</span>
                           <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -351,7 +351,7 @@ Ready for new incident triage. You can type any suspicious message, sender phone
                 {/* Suggested Action Chips */}
                 {msg.suggestedActions && msg.suggestedActions.length > 0 && (
                   <div className="mt-3 pt-2.5 border-t border-white/10 space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A09890] block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#94A3B8] block">
                       Recommended Protocol Directives:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -359,10 +359,10 @@ Ready for new incident triage. You can type any suspicious message, sender phone
                         <button
                           key={idx}
                           onClick={() => handleSendMessage(`Execute protocol: ${action}`)}
-                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-[#C5A059]/20 border border-white/10 hover:border-[#C5A059]/40 text-[11px] text-[#D4CDC5] hover:text-[#F3EFEA] transition-colors flex items-center gap-1.5"
+                          className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-[#3B82F6]/20 border border-white/10 hover:border-[#3B82F6]/40 text-[11px] text-[#CBD5E1] hover:text-[#F1F5F9] transition-colors flex items-center gap-1.5"
                         >
                           <span>{action}</span>
-                          <ArrowRight className="w-3 h-3 text-[#C5A059]" />
+                          <ArrowRight className="w-3 h-3 text-[#3B82F6]" />
                         </button>
                       ))}
                     </div>
@@ -374,7 +374,7 @@ Ready for new incident triage. You can type any suspicious message, sender phone
                   <div className="mt-2 pt-1 flex justify-end">
                     <button
                       onClick={() => copyToClipboard(msg.content, msg.id)}
-                      className="p-1 rounded text-[#706860] hover:text-[#F3EFEA] hover:bg-white/5 text-[10px] flex items-center gap-1 font-mono transition-colors"
+                      className="p-1 rounded text-[#64748B] hover:text-[#F1F5F9] hover:bg-white/5 text-[10px] flex items-center gap-1 font-mono transition-colors"
                     >
                       {copiedId === msg.id ? (
                         <>
@@ -397,12 +397,12 @@ Ready for new incident triage. You can type any suspicious message, sender phone
 
         {isLoading && (
           <div className="flex flex-col items-start space-y-1.5">
-            <span className="text-[10px] font-mono text-[#706860] px-1">
+            <span className="text-[10px] font-mono text-[#64748B] px-1">
               ScamShield AI reasoning...
             </span>
-            <div className="p-4 rounded-2xl bg-[#12100E] border border-white/[0.08] text-[#E0D8D0] rounded-tl-sm flex items-center gap-2">
-              <RefreshCw className="w-4 h-4 animate-spin text-[#C5A059]" />
-              <span className="text-xs font-mono text-[#A09890]">
+            <div className="p-4 rounded-2xl bg-[#0B1019] border border-white/[0.08] text-[#E2E8F0] rounded-tl-sm flex items-center gap-2">
+              <RefreshCw className="w-4 h-4 animate-spin text-[#3B82F6]" />
+              <span className="text-xs font-mono text-[#94A3B8]">
                 Generating cyber defense protocol & searching intelligence...
               </span>
             </div>
@@ -413,7 +413,7 @@ Ready for new incident triage. You can type any suspicious message, sender phone
       </div>
 
       {/* Input Area */}
-      <div className="p-3 sm:p-4 bg-[#12100E] border-t border-white/[0.08] space-y-2 shrink-0">
+      <div className="p-3 sm:p-4 bg-[#0B1019] border-t border-white/[0.08] space-y-2 shrink-0">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -427,19 +427,19 @@ Ready for new incident triage. You can type any suspicious message, sender phone
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Type your emergency query or ask for protocol..."
             disabled={isLoading}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-[#050505] border border-white/10 text-xs sm:text-sm text-[#F3EFEA] placeholder-[#706860] focus:outline-none focus:border-[#C5A059] transition-colors"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-[#04060A] border border-white/10 text-xs sm:text-sm text-[#F1F5F9] placeholder-[#64748B] focus:outline-none focus:border-[#3B82F6] transition-colors"
           />
           <button
             type="submit"
             disabled={isLoading || !inputText.trim()}
-            className="p-2.5 rounded-xl bg-[#C5A059] hover:bg-[#D4B069] text-black font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+            className="p-2.5 rounded-xl bg-[#3B82F6] hover:bg-[#D4B069] text-white font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
             title="Send Message"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
 
-        <div className="flex items-center justify-between text-[10px] font-mono text-[#706860]">
+        <div className="flex items-center justify-between text-[10px] font-mono text-[#64748B]">
           <span>Emergency Helpline: Dial 1930 (India) / 112 (EU) / IC3 (US)</span>
           <span>Google Search Grounding Enabled</span>
         </div>

@@ -22,8 +22,8 @@ export const ToastContainer: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-md w-full px-4 pointer-events-none">
       {toasts.map(t => {
-        let borderCls = 'border-[#C5A059]/40 bg-[#12100C]/95 text-[#E5C378]';
-        let icon = <Info className="w-5 h-5 text-[#C5A059] shrink-0" />;
+        let borderCls = 'border-[#3B82F6]/40 bg-[#12100C]/95 text-[#93C5FD]';
+        let icon = <Info className="w-5 h-5 text-[#3B82F6] shrink-0" />;
 
         if (t.type === 'success') {
           borderCls = 'border-emerald-500/40 bg-[#091512]/95 text-emerald-200';

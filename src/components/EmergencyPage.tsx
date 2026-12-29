@@ -55,7 +55,7 @@ export const EmergencyPage: React.FC = () => {
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 font-mono text-[11px] font-bold uppercase tracking-wider mb-1">
                 Emergency Response Hub
               </div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-black text-white">
+              <h1 className="font-sans text-2xl sm:text-3xl font-black text-white">
                 Don't Panic. Act Fast.
               </h1>
             </div>
@@ -64,7 +64,7 @@ export const EmergencyPage: React.FC = () => {
           {/* Quick 1930 Call Trigger */}
           <a
             href="tel:1930"
-            className="flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-heading font-extrabold text-sm tracking-wide shadow-xl shadow-red-600/30 transition-all transform hover:-translate-y-0.5"
+            className="flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-sans font-extrabold text-sm tracking-wide shadow-xl shadow-red-600/30 transition-all transform hover:-translate-y-0.5"
           >
             <PhoneCall className="w-4 h-4 animate-bounce" />
             <span>Call 1930 Cyber Helpline</span>
@@ -78,7 +78,7 @@ export const EmergencyPage: React.FC = () => {
 
       {/* 6 Situation Selectors Grid */}
       <div className="space-y-3">
-        <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#A09890] px-1">
+        <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[#94A3B8] px-1">
           Select Your Incident Scenario:
         </h2>
 
@@ -92,8 +92,8 @@ export const EmergencyPage: React.FC = () => {
                 onClick={() => setActiveSituationId(sit.id)}
                 className={`p-3.5 rounded-xl border text-center flex flex-col items-center justify-center gap-2 transition-all ${
                   isSelected
-                    ? 'bg-red-500/20 border-red-500/50 text-[#F3EFEA] shadow-lg shadow-red-500/15'
-                    : 'bg-[#0A0A0A]/90 hover:bg-[#141414] border-white/[0.06] text-[#D0C8C0]'
+                    ? 'bg-red-500/20 border-red-500/50 text-[#F1F5F9] shadow-lg shadow-red-500/15'
+                    : 'bg-[#070B14]/90 hover:bg-[#141414] border-white/[0.06] text-[#D0C8C0]'
                 }`}
               >
                 {getSituationIcon(sit.id)}
@@ -107,7 +107,7 @@ export const EmergencyPage: React.FC = () => {
       </div>
 
       {/* Selected Situation Playbook */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl">
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl">
         
         {/* Situation Header */}
         <div className="flex items-start gap-4 pb-4 border-b border-white/[0.06]">
@@ -115,7 +115,7 @@ export const EmergencyPage: React.FC = () => {
             {getSituationIcon(situation.id)}
           </div>
           <div>
-            <h2 className="font-heading text-xl font-bold text-[#F3EFEA]">
+            <h2 className="font-sans text-xl font-bold text-[#F1F5F9]">
               {situation.title}
             </h2>
             <p className="text-xs sm:text-sm text-[#C8C0B8] mt-1 leading-relaxed">
@@ -127,10 +127,10 @@ export const EmergencyPage: React.FC = () => {
         {/* Action Steps Checklist */}
         <div className="space-y-3.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-[#A09890]">
+            <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-[#94A3B8]">
               Immediate Countermeasure Checklist:
             </h3>
-            <span className="text-[11px] text-[#C5A059] font-mono">
+            <span className="text-[11px] text-[#3B82F6] font-mono">
               Click checkboxes to mark progress
             </span>
           </div>
@@ -146,26 +146,26 @@ export const EmergencyPage: React.FC = () => {
                   onClick={() => toggleStep(stepKey)}
                   className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3.5 ${
                     isChecked
-                      ? 'bg-emerald-500/[0.08] border-emerald-500/30 text-[#A09890]'
+                      ? 'bg-emerald-500/[0.08] border-emerald-500/30 text-[#94A3B8]'
                       : step.urgent
-                      ? 'bg-red-500/[0.08] border-red-500/30 text-[#E0D8D0]'
-                      : 'bg-[#050505] border-white/[0.06] text-[#E0D8D0]'
+                      ? 'bg-red-500/[0.08] border-red-500/30 text-[#E2E8F0]'
+                      : 'bg-[#04060A] border-white/[0.06] text-[#E2E8F0]'
                   }`}
                 >
                   <button
                     type="button"
-                    className="mt-0.5 text-[#A09890] hover:text-[#C5A059] transition-colors shrink-0"
+                    className="mt-0.5 text-[#94A3B8] hover:text-[#3B82F6] transition-colors shrink-0"
                   >
                     {isChecked ? (
                       <CheckSquare className="w-5 h-5 text-emerald-400" />
                     ) : (
-                      <Square className="w-5 h-5 text-[#6E665E]" />
+                      <Square className="w-5 h-5 text-[#475569]" />
                     )}
                   </button>
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2">
-                      <h4 className={`text-xs sm:text-sm font-bold ${isChecked ? 'line-through text-[#6E665E]' : 'text-[#F3EFEA]'}`}>
+                      <h4 className={`text-xs sm:text-sm font-bold ${isChecked ? 'line-through text-[#475569]' : 'text-[#F1F5F9]'}`}>
                         {step.title}
                       </h4>
                       {step.urgent && !isChecked && (
@@ -174,7 +174,7 @@ export const EmergencyPage: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <p className={`text-xs leading-relaxed ${isChecked ? 'text-[#6E665E]' : 'text-[#C8C0B8]'}`}>
+                    <p className={`text-xs leading-relaxed ${isChecked ? 'text-[#475569]' : 'text-[#C8C0B8]'}`}>
                       {step.desc}
                     </p>
 
@@ -188,7 +188,7 @@ export const EmergencyPage: React.FC = () => {
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                             step.link.isTel
                               ? 'bg-red-600 hover:bg-red-500 text-white shadow-md'
-                              : 'bg-white/[0.06] hover:bg-white/[0.1] text-[#E5C378] border border-white/[0.08]'
+                              : 'bg-white/[0.06] hover:bg-white/[0.1] text-[#93C5FD] border border-white/[0.08]'
                           }`}
                         >
                           {step.link.isTel ? <PhoneCall className="w-3 h-3" /> : <ExternalLink className="w-3 h-3" />}
@@ -204,9 +204,9 @@ export const EmergencyPage: React.FC = () => {
         </div>
 
         {/* Evidence Preservation Advisory */}
-        <div className="p-4 rounded-xl bg-[#C5A059]/[0.06] border border-[#C5A059]/20 space-y-2 text-xs text-[#E5C378]">
-          <h4 className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-            <LifeBuoy className="w-4 h-4 text-[#C5A059]" />
+        <div className="p-4 rounded-xl bg-[#3B82F6]/[0.06] border border-[#3B82F6]/20 space-y-2 text-xs text-[#93C5FD]">
+          <h4 className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+            <LifeBuoy className="w-4 h-4 text-[#3B82F6]" />
             Crucial Evidence Preservation Tip:
           </h4>
           <p className="leading-relaxed text-[#C8C0B8]">

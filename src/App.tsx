@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion } from 'motion/react';
+import Lenis from 'lenis';
 import {
   PageId,
   ContentType,
@@ -14,7 +16,10 @@ import {
 } from './types';
 import { Navbar } from './components/Navbar';
 import { ThreeBackground } from './components/ThreeBackground';
+import { ThreatShowcase } from './components/ThreatShowcase';
 import { AnalyzePage } from './components/AnalyzePage';
+import { TrustSection } from './components/TrustSection';
+import { Footer } from './components/Footer';
 import { ReportView } from './components/ReportView';
 import { DashboardPage } from './components/DashboardPage';
 import { LearnPage } from './components/LearnPage';
@@ -24,7 +29,7 @@ import { PrivacyPage } from './components/PrivacyPage';
 import { SettingsModal } from './components/SettingsModal';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { IncidentChatbot } from './components/IncidentChatbot';
-import { Sparkles, MessageSquare } from 'lucide-react';
+import { ArrowRight, ArrowDown, MessageSquare, ArrowUpRight } from 'lucide-react';
 
 import {
   classifyContent,
@@ -48,6 +53,7 @@ export default function App() {
   const [currentResult, setCurrentResult] = useState<AnalysisResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [analysisStep, setAnalysisStep] = useState<number>(0);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [settings, setSettings] = useState<AppSettings>(loadSettings());
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
@@ -56,55 +62,121 @@ export default function App() {
   const [chatbotOpen, setChatbotOpen] = useState<boolean>(false);
   const [chatbotContext, setChatbotContext] = useState<any>(null);
 
-  const handleOpenChatbot = useCallback((context?: any) => {
-    if (context) {
-      setChatbotContext(context);
-    } else if (currentResult) {
-      setChatbotContext({
-        riskScore: currentResult.score,
-        threatType: currentResult.contentTypeDetected || currentResult.type,
-        riskSummary: currentResult.riskSummary,
-        extractedText: currentResult.extractedText || currentResult.inputText,
-      });
-    }
-    setChatbotOpen(true);
-  }, [currentResult]);
+  const scrollProgressRef = useRef<number>(0);
+  const lenisRef = useRef<Lenis | null>(null);
 
-  // Initialize history & check API health on mount
+  // Smooth scroll (Lenis) + scroll progress tracker for the 3D shield
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const updateProgress = () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProgressRef.current = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    };
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    let rafId = 0;
+    if (!prefersReduced) {
+      const lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+
+      const raf = (time: number) => {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    }
+
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      cancelAnimationFrame(rafId);
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleJumpToSection = useCallback(
+    (sectionId: string) => {
+      const scrollToEl = () => {
+        const el = document.getElementById(sectionId);
+        if (!el) return;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(el, { offset: -64 });
+        } else {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      if (currentPage !== 'home') {
+        setCurrentPage('home');
+        setTimeout(scrollToEl, 90);
+      } else {
+        scrollToEl();
+      }
+    },
+    [currentPage]
+  );
+
+  const handleOpenChatbot = useCallback(
+    (context?: any) => {
+      if (context) {
+        setChatbotContext(context);
+      } else if (currentResult) {
+        setChatbotContext({
+          riskScore: currentResult.score,
+          threatType: currentResult.contentTypeDetected || currentResult.type,
+          riskSummary: currentResult.riskSummary,
+          extractedText: currentResult.extractedText || currentResult.inputText,
+        });
+      }
+      setChatbotOpen(true);
+    },
+    [currentResult]
+  );
+
   useEffect(() => {
     setHistory(loadHistory());
-
     fetch('/api/status')
       .then((res) => res.json())
-      .then((data) => {
-        setIsAiOnline(Boolean(data.aiAvailable));
-      })
-      .catch(() => {
-        setIsAiOnline(false);
-      });
+      .then((data) => setIsAiOnline(Boolean(data.aiAvailable)))
+      .catch(() => setIsAiOnline(false));
   }, []);
 
-  const showToast = useCallback((message: string, type: 'success' | 'info' | 'error' | 'warn' = 'info') => {
-    const id = `${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
-    setToasts((prev) => [...prev, { id, type, message }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4500);
-  }, []);
+  const showToast = useCallback(
+    (message: string, type: 'success' | 'info' | 'error' | 'warn' = 'info') => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [...prev, { id, type, message }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4500);
+    },
+    []
+  );
 
   const handleUpdateSettings = (newSettings: AppSettings) => {
     setSettings(newSettings);
     saveSettings(newSettings);
-    showToast('Settings saved successfully', 'success');
+    showToast('Settings saved', 'success');
   };
 
   const handleClearHistory = () => {
     clearHistory();
     setHistory([]);
-    showToast('All scan history cleared', 'info');
+    showToast('Scan history cleared', 'info');
   };
 
-  // Main Analysis Orchestration Pipeline
+  // Real Analysis Pipeline — 5 honest stages reflecting actual work
   const handleStartAnalysis = async (payload: {
     text: string;
     type: ContentType;
@@ -116,118 +188,104 @@ export default function App() {
     fileName?: string | null;
     fileSize?: number;
   }) => {
+    setAnalysisError(null);
     setIsAnalyzing(true);
     setAnalysisStep(0);
 
     try {
-      // Stage 1: File & Metadata analysis
-      await new Promise((r) => setTimeout(r, 200));
+      // Stage 0: Content Received
       const { type: detectedType } = classifyContent(payload.text, payload.type);
+
+      // Stage 1: Initial Inspection (local heuristics & URL structure)
       setAnalysisStep(1);
-
-      // Stage 2: OCR / Text extraction
-      await new Promise((r) => setTimeout(r, 200));
-      setAnalysisStep(2);
-
-      // Stage 3: Document structure analysis
-      await new Promise((r) => setTimeout(r, 200));
-      setAnalysisStep(3);
-
-      // Stage 4: Visual/layout analysis
-      await new Promise((r) => setTimeout(r, 200));
-      setAnalysisStep(4);
-
-      // Stage 5: Company/contact verification
-      await new Promise((r) => setTimeout(r, 200));
       const textAnalysis = analyzeTextLocally(payload.text, detectedType);
-      let urlAnalysis = { signals: [], score: 0 };
-      const urlMatch = payload.text.match(/https?:\/\/[^\s"'<>]+/i) || (detectedType === 'url' ? [payload.text] : null);
+      let urlAnalysis: { signals: any[]; score: number } = { signals: [], score: 0 };
+      const urlMatch =
+        payload.text.match(/https?:\/\/[^\s"'<>]+/i) || (detectedType === 'url' ? [payload.text] : null);
       if (urlMatch && urlMatch[0]) {
         urlAnalysis = analyzeUrlLocally(urlMatch[0]);
       }
-      setAnalysisStep(5);
 
-      // Stage 6: Suspicious-pattern detection
-      await new Promise((r) => setTimeout(r, 200));
       const combinedHeuristicScore = Math.min(
         Math.round(textAnalysis.score * 0.7 + urlAnalysis.score * 0.3),
         100
       );
       const allHeuristicSignals = [...textAnalysis.signals, ...urlAnalysis.signals];
-      setAnalysisStep(6);
 
+      // Stage 2: Security Examination (real backend request)
+      setAnalysisStep(2);
       let aiResult: any = null;
       let usedServerAi = false;
-      let detectedEngine = 'Multi-Layer Heuristic Matrix';
+      let detectedEngine = 'Local Heuristic Engine';
 
-      // Stage 7: AI Reasoning (NVIDIA NIM Llama 3.2 Vision + Gemini Flash)
-      try {
-        if (payload.documentBase64 || payload.fileName || detectedType === 'pdf' || detectedType === 'document' || detectedType === 'file') {
-          const res = await fetch('/api/analyze-document', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              documentBase64: payload.documentBase64 || payload.screenshotBase64 || null,
-              mimeType: payload.documentMime || (detectedType === 'pdf' ? 'application/pdf' : 'application/octet-stream'),
-              fileName: payload.fileName || 'document.pdf',
-              textContent: payload.text,
-            }),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.riskScore !== undefined || data.evidence) {
-              aiResult = data;
-              usedServerAi = !data.fallback;
-              detectedEngine = data.engineUsed || (usedServerAi ? 'NVIDIA Llama 3.2 NIM' : 'Forensic Heuristic Matrix');
-            }
-          }
-        } else if (payload.screenshotBase64) {
-          const res = await fetch('/api/analyze-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              imageBase64: payload.screenshotBase64,
-              mimeType: payload.screenshotMime || 'image/jpeg',
-            }),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.riskScore !== undefined || data.evidence) {
-              aiResult = data;
-              usedServerAi = !data.fallback;
-              detectedEngine = data.engineUsed || (usedServerAi ? 'NVIDIA Llama 3.2 Vision NIM' : 'Forensic Heuristic Matrix');
-            }
-          }
-        } else {
-          const res = await fetch('/api/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: payload.text,
-              type: detectedType,
-              mode: payload.mode,
-              heuristicSignals: textAnalysis.signals,
-              urlSignals: urlAnalysis.signals,
-            }),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.riskScore !== undefined || data.evidence) {
-              aiResult = data;
-              usedServerAi = !data.fallback;
-              detectedEngine = data.engineUsed || (usedServerAi ? 'NVIDIA Llama 3.2 NIM' : 'Forensic Heuristic Matrix');
-            }
-          }
-        }
-      } catch (err) {
-        console.warn('Backend AI API unavailable, continuing with heuristic engine:', err);
+      let res: Response;
+      if (
+        payload.documentBase64 ||
+        payload.fileName ||
+        detectedType === 'pdf' ||
+        detectedType === 'document' ||
+        detectedType === 'file'
+      ) {
+        res = await fetch('/api/analyze-document', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            documentBase64: payload.documentBase64 || payload.screenshotBase64 || null,
+            mimeType:
+              payload.documentMime || (detectedType === 'pdf' ? 'application/pdf' : 'application/octet-stream'),
+            fileName: payload.fileName || 'document.pdf',
+            textContent: payload.text,
+          }),
+        });
+      } else if (payload.screenshotBase64) {
+        res = await fetch('/api/analyze-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: payload.screenshotBase64,
+            mimeType: payload.screenshotMime || 'image/jpeg',
+          }),
+        });
+      } else {
+        res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: payload.text,
+            type: detectedType,
+            mode: payload.mode,
+            heuristicSignals: textAnalysis.signals,
+            urlSignals: urlAnalysis.signals,
+          }),
+        });
       }
 
-      // Stage 8: Risk score + evidence calibration
-      setAnalysisStep(7);
-      await new Promise((r) => setTimeout(r, 250));
+      // Stage 3: Threat Identification
+      setAnalysisStep(3);
 
-      // Final Synthesis & Score Calculation
+      if (res.ok) {
+        const data = await res.json();
+        if (data.riskScore !== undefined || data.evidence) {
+          aiResult = data;
+          usedServerAi = !data.fallback;
+          detectedEngine =
+            data.engineUsed || (usedServerAi ? 'Deep Analysis Engine' : 'Forensic Heuristic Matrix');
+        }
+      } else {
+        // Explicit fallback disclosure only if local heuristic can still run safely
+        const errText = await res.text().catch(() => '');
+        console.warn('Backend analysis endpoint returned error:', res.status, errText);
+        if (allHeuristicSignals.length === 0 && payload.documentBase64) {
+          throw new Error(
+            `Document analysis service returned HTTP ${res.status}. Please retry or paste extracted text.`
+          );
+        }
+        showToast('Backend service unavailable — displaying local heuristic screening only.', 'warn');
+      }
+
+      // Stage 4: Final Assessment
+      setAnalysisStep(4);
+
       let finalScore = combinedHeuristicScore;
       if (aiResult && typeof aiResult.riskScore === 'number') {
         const aiWeight = payload.mode === 'deep' ? 0.75 : 0.65;
@@ -236,9 +294,8 @@ export default function App() {
       finalScore = Math.max(0, Math.min(100, finalScore));
 
       const riskLevel = scoreToRiskLevel(finalScore);
-      const finalConfidence = aiResult?.confidence ?? Math.min(70 + allHeuristicSignals.length * 6, 95);
+      const finalConfidence = aiResult?.confidence ?? Math.min(68 + allHeuristicSignals.length * 6, 92);
 
-      // Merge signals cleanly
       const mergedSignals = [...allHeuristicSignals];
       if (aiResult?.signals && Array.isArray(aiResult.signals)) {
         const seen = new Set(mergedSignals.map((s) => s.signal.toLowerCase()));
@@ -262,19 +319,19 @@ export default function App() {
         evidence: aiResult?.evidence || generateFallbackEvidence(allHeuristicSignals),
         reasoning:
           aiResult?.reasoning ||
-          `Our multi-vector analysis detected ${mergedSignals.length} threat signal(s). Risk evaluated at ${finalScore}/100 based on standard fraud heuristics.`,
+          `Evaluation identified ${mergedSignals.length} indicator(s) with an overall risk score of ${finalScore}/100. Low-risk scores never guarantee absolute safety.`,
         actions: aiResult?.actions || generateFallbackActions(finalScore),
         verificationSteps: aiResult?.verificationSteps || [
-          'Visit the official website of the organization directly via an independent search.',
-          'Verify phone numbers on the physical back of your bank card or official gov.in domains.',
+          'Navigate directly to the organization’s official website using a known bookmark or independent search.',
+          'Verify payment or account requests through a separate official phone number or portal.',
         ],
         riskSummary:
           aiResult?.riskSummary ||
-          `${riskLevel.label} — ${mergedSignals.length} threat indicator(s) identified.`,
+          `${riskLevel.label} — ${mergedSignals.length} indicator(s) identified.`,
         extractedText: aiResult?.extractedText || null,
         inputText: payload.text,
         timestamp: Date.now(),
-        isLikelySafe: aiResult?.isLikelySafe ?? (finalScore <= 20),
+        isLikelySafe: aiResult?.isLikelySafe ?? finalScore <= 20,
         usedAi: usedServerAi,
         engineUsed: detectedEngine,
         temporalAnalysis:
@@ -286,13 +343,13 @@ export default function App() {
               fileName: payload.fileName,
               fileSize: payload.fileSize || 0,
               formattedSize: payload.fileSize ? `${(payload.fileSize / 1024).toFixed(1)} KB` : 'Attached File',
-              mimeType: payload.documentMime || (detectedType === 'pdf' ? 'application/pdf' : 'application/octet-stream'),
+              mimeType:
+                payload.documentMime || (detectedType === 'pdf' ? 'application/pdf' : 'application/octet-stream'),
               isPdf: detectedType === 'pdf' || payload.fileName.toLowerCase().endsWith('.pdf'),
             }
           : undefined,
       };
 
-      // Save to Dashboard history
       const historyItem: HistoryEntry = {
         id: resultId,
         inputPreview: (aiResult?.extractedText || payload.text).substring(0, 95).replace(/\s+/g, ' '),
@@ -305,132 +362,365 @@ export default function App() {
       };
 
       addHistoryEntry(historyItem);
-      const updatedHistory = loadHistory();
-      setHistory(updatedHistory);
+      setHistory(loadHistory());
 
       setCurrentResult(resultObj);
       setCurrentPage('report');
-      showToast('Threat scan complete', 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Analysis report ready', 'success');
     } catch (err: any) {
-      console.error('Scan Error:', err);
-      showToast(`Scan error: ${err.message || 'Unknown failure'}`, 'error');
+      const msg = err?.message || 'Unable to complete analysis. Please verify the input and try again.';
+      console.error('Analysis Error:', err);
+      setAnalysisError(msg);
+      showToast(msg, 'error');
     } finally {
       setIsAnalyzing(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050505] text-[#E0D8D0] selection:bg-[#C5A059]/30 selection:text-[#F3EFEA] overflow-x-hidden font-sans">
-      
-      {/* 1. Interactive 3D Cyber Defense Shield & Neural Constellation Background */}
+    <div className="relative min-h-screen bg-[#04060a] text-[#e2e8f0] selection:bg-[#3b82f6]/30 selection:text-white overflow-x-hidden font-sans">
+      {/* 3D Metallic Security Shield & Scroll-Linked Environment */}
       <ThreeBackground
         enabled={settings.enable3dBackground}
         isAnalyzing={isAnalyzing}
         density={settings.backgroundParticleDensity}
+        scrollProgressRef={scrollProgressRef}
+        mode={currentPage === 'home' ? 'hero' : 'subpage'}
       />
 
-      {/* 2. Top Hero Ambient Light Beam (Executive Studio Lighting) */}
-      <div className="fixed inset-0 hero-glow-beam pointer-events-none z-0" />
-
-      {/* 3. Subtle Cyber Dot Matrix Pattern */}
-      <div 
-        className="fixed inset-0 cyber-dots pointer-events-none z-0 opacity-25"
-        style={{
-          maskImage: 'radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 80%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 80%)',
-        }}
+      {/* Ultra-restrained technical surface texture */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 ss-grid-subtle pointer-events-none z-0 opacity-60"
       />
 
-      {/* 4. Fine Grid Overlay Effect */}
-      <div 
-        className="fixed inset-0 cyber-grid pointer-events-none z-0 opacity-30"
-        style={{
-          maskImage: 'radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 90%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 90%)',
-        }}
-      />
-
-      {/* 5. Ambient Corner Atmospheric Depth */}
-      <div className="fixed bottom-0 right-0 w-[500px] h-[500px] bg-[#C5A059]/[0.035] rounded-full blur-[140px] pointer-events-none z-0" />
-      <div className="fixed top-20 left-0 w-[450px] h-[450px] bg-[#3B82F6]/[0.025] rounded-full blur-[130px] pointer-events-none z-0" />
-
-      {/* 6. Soft Vignette Radial */}
-      <div className="fixed inset-0 vignette-radial pointer-events-none z-0 opacity-60" />
-
-      {/* Top Navbar with Lucide Icons */}
+      {/* Minimal Sticky Navigation */}
       <Navbar
         currentPage={currentPage}
-        onNavigate={(page) => setCurrentPage(page)}
+        onNavigate={(page) => {
+          setCurrentPage(page);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onJumpToSection={handleJumpToSection}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenChatbot={() => handleOpenChatbot()}
         isAiOnline={isAiOnline}
       />
 
-      {/* Main Routed Page Container */}
-      <main className="relative z-10 pt-16">
+      {/* Main Content */}
+      <main className="relative z-10">
         {currentPage === 'home' && (
-          <AnalyzePage
-            onStartAnalysis={handleStartAnalysis}
-            onViewReport={(res) => {
-              setCurrentResult(res);
-              setCurrentPage('report');
-            }}
-            isAnalyzing={isAnalyzing}
-            analysisStep={analysisStep}
-          />
+          <>
+            {/* ── CINEMATIC 3D HERO (Scenes 01–05, immediately interactive) ── */}
+            <section
+              id="home"
+              className="relative min-h-screen flex flex-col justify-between pt-24 pb-10 px-5 sm:px-8"
+            >
+              <div className="max-w-7xl w-full mx-auto flex-1 flex items-center">
+                <div className="max-w-2xl">
+                  {/* Scene 04 — Brand Reveal */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                    className="mb-7 space-y-1.5"
+                  >
+                    <p className="text-[11px] font-mono uppercase tracking-[0.28em] text-[#60a5fa]">
+                      ScamShield
+                    </p>
+                    <p className="text-xs sm:text-sm font-medium tracking-[0.04em] text-[#94a3b8]">
+                      See Through the Deception.
+                    </p>
+                  </motion.div>
+
+                  {/* Scene 05 — Main Hero Headline */}
+                  <motion.h1
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.78, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-[2.6rem] sm:text-6xl lg:text-[4.25rem] font-semibold tracking-[-0.03em] text-white leading-[1.04] mb-6"
+                  >
+                    Not Everything Online Deserves Your Trust.
+                  </motion.h1>
+
+                  <motion.p
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-base sm:text-lg text-[#94a3b8] leading-relaxed max-w-xl mb-10"
+                  >
+                    Identify suspicious documents, fraudulent emails, deceptive images, and
+                    dangerous links before they put your digital security at risk.
+                  </motion.p>
+
+                  {/* Primary & Secondary CTAs */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.65, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex flex-col sm:flex-row sm:items-center gap-4"
+                  >
+                    <button
+                      onClick={() => handleJumpToSection('analyze')}
+                      className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#e2e8f0] hover:bg-white text-[#04060a] text-sm font-semibold tracking-tight transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Analyze Content</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      onClick={() => handleJumpToSection('threats')}
+                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-slate-200/20 text-[#e2e8f0] hover:border-slate-200/45 hover:bg-slate-200/[0.04] text-sm font-medium tracking-tight transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Explore Protection</span>
+                    </button>
+                  </motion.div>
+                </div>
+              </div>
+
+              {/* Quiet bottom anchor line */}
+              <div className="max-w-7xl w-full mx-auto pt-12 flex items-center justify-between text-xs text-[#64748b] border-t border-slate-200/[0.07]">
+                <p className="tracking-tight">
+                  Your Digital World. Protected by Intelligence.
+                </p>
+                <button
+                  onClick={() => handleJumpToSection('threats')}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#94a3b8] hover:text-white transition-colors cursor-pointer"
+                >
+                  <span>Scroll</span>
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </section>
+
+            {/* ── SIMULATED THREAT DETECTION SHOWCASE ── */}
+            <ThreatShowcase onJumpToAnalyze={() => handleJumpToSection('analyze')} />
+
+            {/* ── MAIN SCAMSHIELD ANALYSIS WORKSPACE ── */}
+            <AnalyzePage
+              onStartAnalysis={handleStartAnalysis}
+              onViewReport={(res) => {
+                setCurrentResult(res);
+                setCurrentPage('report');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              isAnalyzing={isAnalyzing}
+              analysisStep={analysisStep}
+              analysisError={analysisError}
+              onDismissError={() => setAnalysisError(null)}
+            />
+
+            {/* ── THREE-STAGE HOW IT WORKS ── */}
+            <section
+              id="how"
+              className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 border-t border-slate-200/[0.08] bg-[#04060a]/84"
+            >
+              <div className="max-w-7xl mx-auto">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+                  <div className="max-w-2xl">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#60a5fa] mb-4">
+                      Protection Process
+                    </p>
+                    <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08]">
+                      Three deliberate stages.
+                    </h2>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setCurrentPage('how');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#cbd5e1] hover:text-[#60a5fa] transition-colors cursor-pointer shrink-0"
+                  >
+                    <span>Explore full methodology</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid md:grid-cols-3 border-t border-b border-slate-200/12 divide-y md:divide-y-0 md:divide-x divide-slate-200/12">
+                  {[
+                    {
+                      num: '01',
+                      title: 'Submit',
+                      body: 'Upload a PDF notice, screenshot, pasted email, suspicious link, or entire folder. No account or sign-in is required, and local PII redaction is available before submission.',
+                    },
+                    {
+                      num: '02',
+                      title: 'Analyze',
+                      body: 'ScamShield combines structural heuristics, URL and temporal date verification, and multimodal document or image inspection to surface concrete warning indicators.',
+                    },
+                    {
+                      num: '03',
+                      title: 'Protect',
+                      body: 'Review a structured report with a clear risk level—LOW RISK, SUSPICIOUS, or HIGH RISK—supporting evidence, reasons for the classification, and practical next steps.',
+                    },
+                  ].map((step) => (
+                    <motion.div
+                      key={step.num}
+                      initial={{ opacity: 0, y: 16 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                      className="py-10 md:px-8 first:md:pl-0 last:md:pr-0 space-y-4"
+                    >
+                      <span className="font-mono text-xs tracking-[0.2em] text-[#60a5fa] block">
+                        {step.num}
+                      </span>
+                      <h3 className="text-2xl font-semibold text-white tracking-tight">
+                        {step.title}
+                      </h3>
+                      <p className="text-sm text-[#94a3b8] leading-relaxed">{step.body}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* ── TRUST & TRANSPARENCY ── */}
+            <TrustSection
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* ── FINAL CLOSING & FOOTER ── */}
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand
+            />
+          </>
         )}
 
         {currentPage === 'report' && currentResult && (
-          <ReportView
-            result={currentResult}
-            onNavigate={(page) => setCurrentPage(page)}
-            onAnalyzeAnother={() => setCurrentPage('home')}
-            onShowToast={showToast}
-            onOpenChatbot={handleOpenChatbot}
-          />
+          <div className="pt-20">
+            <ReportView
+              result={currentResult}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onAnalyzeAnother={() => handleJumpToSection('analyze')}
+              onShowToast={showToast}
+              onOpenChatbot={handleOpenChatbot}
+            />
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand={false}
+            />
+          </div>
         )}
 
         {currentPage === 'dashboard' && (
-          <DashboardPage
-            history={history}
-            onSelectReport={(res) => {
-              setCurrentResult(res);
-              setCurrentPage('report');
-            }}
-            onClearHistory={handleClearHistory}
-            onShowToast={showToast}
-          />
+          <div className="pt-20">
+            <DashboardPage
+              history={history}
+              onSelectReport={(res) => {
+                setCurrentResult(res);
+                setCurrentPage('report');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onClearHistory={handleClearHistory}
+              onShowToast={showToast}
+            />
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand={false}
+            />
+          </div>
         )}
 
-        {currentPage === 'learn' && <LearnPage />}
+        {currentPage === 'learn' && (
+          <div className="pt-20">
+            <LearnPage />
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand={false}
+            />
+          </div>
+        )}
 
-        {currentPage === 'emergency' && <EmergencyPage />}
+        {currentPage === 'emergency' && (
+          <div className="pt-20">
+            <EmergencyPage />
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand={false}
+            />
+          </div>
+        )}
 
-        {currentPage === 'how' && <HowItWorksPage />}
+        {currentPage === 'how' && (
+          <div className="pt-20">
+            <HowItWorksPage />
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand={false}
+            />
+          </div>
+        )}
 
-        {currentPage === 'privacy' && <PrivacyPage />}
+        {currentPage === 'privacy' && (
+          <div className="pt-20">
+            <PrivacyPage />
+            <Footer
+              onJumpToAnalyze={() => handleJumpToSection('analyze')}
+              onJumpToSection={handleJumpToSection}
+              onNavigate={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              showClosingBand={false}
+            />
+          </div>
+        )}
       </main>
 
-      {/* Floating Gemini Protocol Advisor Trigger Button */}
+      {/* Restrained Incident Guidance Trigger */}
       {!chatbotOpen && (
         <button
           onClick={() => handleOpenChatbot()}
-          id="floating-gemini-advisor-btn"
-          aria-label="Open Incident Response Advisor"
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#C5A059] to-[#E5C378] text-black font-bold text-xs sm:text-sm shadow-2xl shadow-[#C5A059]/40 hover:scale-105 active:scale-95 transition-all duration-200 group"
+          id="floating-security-advisor-btn"
+          aria-label="Open Incident Response Guidance"
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 bg-[#0b1019] hover:bg-[#101723] border border-slate-200/20 hover:border-[#3b82f6]/60 text-[#e2e8f0] text-xs font-medium tracking-tight transition-colors cursor-pointer"
         >
-          <div className="relative">
-            <Sparkles className="w-4 h-4 text-black animate-spin" style={{ animationDuration: '8s' }} />
-            <span className="absolute -top-1 -right-1 flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
-            </span>
-          </div>
-          <span className="font-mono tracking-tight">Gemini Protocol Advisor</span>
+          <MessageSquare className="w-3.5 h-3.5 text-[#60a5fa]" />
+          <span>Incident Guidance</span>
         </button>
       )}
 
-      {/* Interactive Gemini Incident Response & Protocol Chatbot */}
+      {/* Incident Response Assistant Drawer */}
       <IncidentChatbot
         isOpen={chatbotOpen}
         onClose={() => setChatbotOpen(false)}
@@ -447,7 +737,7 @@ export default function App() {
         isAiOnline={isAiOnline}
       />
 
-      {/* Floating Toast Notification Container */}
+      {/* Toast Notifications */}
       <ToastContainer
         toasts={toasts}
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}

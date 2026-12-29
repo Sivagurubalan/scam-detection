@@ -140,7 +140,7 @@ Verified via ScamShield AI.`;
         <button
           onClick={onAnalyzeAnother}
           id="report-back-btn"
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] text-xs font-medium transition-all"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E2E8F0] border border-white/[0.08] text-xs font-medium transition-all"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Analyze Another</span>
@@ -158,7 +158,7 @@ Verified via ScamShield AI.`;
                 })
               }
               id="report-chatbot-btn"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#C5A059] hover:bg-[#D4B069] text-black font-semibold text-xs transition-all shadow-md shadow-[#C5A059]/20"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3B82F6] hover:bg-[#D4B069] text-white font-semibold text-xs transition-all shadow-md shadow-[#3B82F6]/20"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Protocol Advisor</span>
@@ -167,23 +167,23 @@ Verified via ScamShield AI.`;
           <button
             onClick={handleCopyReport}
             id="report-copy-btn"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] text-xs font-medium transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E2E8F0] border border-white/[0.08] text-xs font-medium transition-all"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#C5A059]" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#3B82F6]" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <button
             onClick={handleExportJson}
             id="report-export-btn"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] text-xs font-medium transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E2E8F0] border border-white/[0.08] text-xs font-medium transition-all"
           >
-            <Download className="w-3.5 h-3.5 text-[#C5A059]" />
+            <Download className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>Export JSON</span>
           </button>
           <button
             onClick={handleShare}
             id="report-share-btn"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#C5A059]/15 hover:bg-[#C5A059]/25 text-[#E5C378] border border-[#C5A059]/35 text-xs font-medium transition-all shadow-sm shadow-[#C5A059]/10"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 text-[#93C5FD] border border-[#3B82F6]/35 text-xs font-medium transition-all shadow-sm shadow-[#3B82F6]/10"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>Share Report</span>
@@ -193,7 +193,7 @@ Verified via ScamShield AI.`;
 
       {/* High-Risk Gemini Protocol Advisor Rapid Awareness Banner */}
       {score >= 40 && onOpenChatbot && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-950/70 via-red-900/40 to-[#12100E] border border-red-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-950/70 via-red-900/40 to-[#0B1019] border border-red-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
           <div className="flex items-start gap-3.5">
             <div className="p-2.5 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 shrink-0">
               <ShieldAlert className="w-6 h-6 animate-pulse" />
@@ -203,9 +203,9 @@ Verified via ScamShield AI.`;
                 <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-red-400 bg-red-500/10 px-2 py-0.5 rounded border border-red-500/30">
                   {score >= 70 ? 'High Risk Threat Detected' : 'Suspicious Threat Flagged'}
                 </span>
-                <span className="text-xs text-[#A09890] font-mono">Gemini Emergency Advisor</span>
+                <span className="text-xs text-[#94A3B8] font-mono">Gemini Emergency Advisor</span>
               </div>
-              <h4 className="text-sm font-bold text-[#F3EFEA] mt-1">
+              <h4 className="text-sm font-bold text-[#F1F5F9] mt-1">
                 Initiate Immediate Incident Containment & Protocol Awareness
               </h4>
               <p className="text-xs text-red-200/80 mt-0.5">
@@ -236,7 +236,7 @@ Verified via ScamShield AI.`;
         id="report-risk-header"
         className="relative rounded-2xl p-6 sm:p-8 backdrop-blur-2xl border transition-all duration-300 overflow-hidden shadow-2xl"
         style={{
-          backgroundColor: '#0A0A0A',
+          backgroundColor: '#070B14',
           borderColor: level.borderColor,
           boxShadow: `0 0 45px -10px ${level.badgeBg}`,
         }}
@@ -269,10 +269,10 @@ Verified via ScamShield AI.`;
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-heading font-black text-3xl leading-none text-[#F3EFEA] tracking-tight">
+              <span className="font-sans font-black text-3xl leading-none text-[#F1F5F9] tracking-tight">
                 {score}
               </span>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A09890] mt-0.5">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#94A3B8] mt-0.5">
                 / 100 Risk
               </span>
             </div>
@@ -291,27 +291,27 @@ Verified via ScamShield AI.`;
               <span>{level.label}</span>
             </div>
 
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#F3EFEA] leading-snug">
+            <h2 className="font-sans text-xl sm:text-2xl font-bold text-[#F1F5F9] leading-snug">
               {contentTypeDetected || (type === 'url' ? 'Suspicious Website URL' : 'Content Threat Analysis')}
             </h2>
 
-            <p className="text-sm text-[#A09890] leading-relaxed max-w-2xl">
+            <p className="text-sm text-[#94A3B8] leading-relaxed max-w-2xl">
               {riskSummary}
             </p>
 
             {/* Quick Metrics Bar */}
-            <div className="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-[#A09890] border-t border-white/[0.06]">
+            <div className="pt-3 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-[#94A3B8] border-t border-white/[0.06]">
               <div>
                 <span>Confidence: </span>
-                <strong className="text-[#F3EFEA]">{confidence}%</strong>
+                <strong className="text-[#F1F5F9]">{confidence}%</strong>
               </div>
               <div>
                 <span>Threat Signals: </span>
-                <strong className="text-[#F3EFEA]">{signals.length} detected</strong>
+                <strong className="text-[#F1F5F9]">{signals.length} detected</strong>
               </div>
               <div>
                 <span>Engine: </span>
-                <strong className="text-[#C5A059] font-mono text-[11px]">{usedAi ? 'Gemini 3.7 + Heuristics' : 'Multi-Rule Matrix'}</strong>
+                <strong className="text-[#3B82F6] font-mono text-[11px]">{usedAi ? 'Gemini 3.7 + Heuristics' : 'Multi-Rule Matrix'}</strong>
               </div>
             </div>
           </div>
@@ -342,25 +342,25 @@ Verified via ScamShield AI.`;
 
       {/* 8-Stage Forensic Procedure Audit Card */}
       {result.forensicProcedure && (
-        <div className="rounded-2xl bg-[#0A0A0A]/95 border border-[#C5A059]/40 p-5 sm:p-6 space-y-5 shadow-2xl shadow-[#C5A059]/10">
+        <div className="rounded-2xl bg-[#070B14]/95 border border-[#3B82F6]/40 p-5 sm:p-6 space-y-5 shadow-2xl shadow-[#3B82F6]/10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/30 text-[#E5C378]">
+              <div className="p-2.5 rounded-xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[#93C5FD]">
                 <Microscope className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
+                <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
                   8-Stage Forensic Pipeline Audit
                 </h3>
-                <p className="text-xs text-[#A09890]">
+                <p className="text-xs text-[#94A3B8]">
                   End-to-end multi-layered verification report generated by ScamShield AI
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-black/60 border border-[#C5A059]/30 font-mono text-[11px] text-[#E5C378]">
-                <Cpu className="w-3.5 h-3.5 text-[#C5A059]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-black/60 border border-[#3B82F6]/30 font-mono text-[11px] text-[#93C5FD]">
+                <Cpu className="w-3.5 h-3.5 text-[#3B82F6]" />
                 <span>{result.engineUsed || 'NVIDIA NIM Llama 3.2 Vision'}</span>
               </span>
             </div>
@@ -368,10 +368,10 @@ Verified via ScamShield AI.`;
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             {/* Stage 1: File & Metadata */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <Fingerprint className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <Fingerprint className="w-4 h-4 text-[#3B82F6]" />
                   1. File & Metadata Analysis
                 </span>
                 <span
@@ -384,37 +384,37 @@ Verified via ScamShield AI.`;
                   {result.forensicProcedure.fileAndMetadata?.integrityStatus}
                 </span>
               </div>
-              <div className="space-y-1 text-[#A09890] font-mono text-[11px]">
-                <p>File: <span className="text-[#E0D8D0]">{result.forensicProcedure.fileAndMetadata?.fileName}</span></p>
-                <p>Format: <span className="text-[#E0D8D0]">{result.forensicProcedure.fileAndMetadata?.mimeType}</span> ({result.forensicProcedure.fileAndMetadata?.fileSizeFormatted})</p>
-                <p className="truncate">Checksum: <span className="text-[#C5A059]">{result.forensicProcedure.fileAndMetadata?.sha256Checksum}</span></p>
+              <div className="space-y-1 text-[#94A3B8] font-mono text-[11px]">
+                <p>File: <span className="text-[#E2E8F0]">{result.forensicProcedure.fileAndMetadata?.fileName}</span></p>
+                <p>Format: <span className="text-[#E2E8F0]">{result.forensicProcedure.fileAndMetadata?.mimeType}</span> ({result.forensicProcedure.fileAndMetadata?.fileSizeFormatted})</p>
+                <p className="truncate">Checksum: <span className="text-[#3B82F6]">{result.forensicProcedure.fileAndMetadata?.sha256Checksum}</span></p>
               </div>
             </div>
 
             {/* Stage 2: OCR & Text Extraction */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-[#3B82F6]" />
                   2. OCR & Text Extraction
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#C5A059]/10 text-[#E5C378] text-[10px] font-mono border border-[#C5A059]/20">
+                <span className="px-2 py-0.5 rounded bg-[#3B82F6]/10 text-[#93C5FD] text-[10px] font-mono border border-[#3B82F6]/20">
                   {result.forensicProcedure.ocrExtraction?.confidenceScore}% OCR Confidence
                 </span>
               </div>
-              <p className="text-[#A09890]">
-                Extracted <strong className="text-[#E0D8D0]">{result.forensicProcedure.ocrExtraction?.extractedWordCount} words</strong> in {result.forensicProcedure.ocrExtraction?.languageDetected}.
+              <p className="text-[#94A3B8]">
+                Extracted <strong className="text-[#E2E8F0]">{result.forensicProcedure.ocrExtraction?.extractedWordCount} words</strong> in {result.forensicProcedure.ocrExtraction?.languageDetected}.
               </p>
-              <div className="p-2 rounded bg-black/50 border border-white/5 font-mono text-[10px] text-[#C5A059] truncate">
+              <div className="p-2 rounded bg-black/50 border border-white/5 font-mono text-[10px] text-[#3B82F6] truncate">
                 "{result.forensicProcedure.ocrExtraction?.sampleSnippet}"
               </div>
             </div>
 
             {/* Stage 3: Document Structure & Seals */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <FileCheck className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <FileCheck className="w-4 h-4 text-[#3B82F6]" />
                   3. Structure & Seals
                 </span>
                 <span
@@ -427,8 +427,8 @@ Verified via ScamShield AI.`;
                   Seal: {result.forensicProcedure.documentStructure?.sealAuthenticity}
                 </span>
               </div>
-              <p className="text-[#A09890]">
-                Dispatch Ref: <span className="text-[#E0D8D0] font-mono">{result.forensicProcedure.documentStructure?.referenceNumber || 'N/A'}</span>
+              <p className="text-[#94A3B8]">
+                Dispatch Ref: <span className="text-[#E2E8F0] font-mono">{result.forensicProcedure.documentStructure?.referenceNumber || 'N/A'}</span>
               </p>
               {result.forensicProcedure.documentStructure?.formalLegalClausesFound && result.forensicProcedure.documentStructure.formalLegalClausesFound.length > 0 && (
                 <div className="flex flex-wrap gap-1 mt-1">
@@ -442,17 +442,17 @@ Verified via ScamShield AI.`;
             </div>
 
             {/* Stage 4: Visual & Layout Forensics */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <Layers className="w-4 h-4 text-[#3B82F6]" />
                   4. Visual & Layout Forensics
                 </span>
                 <span className="px-2 py-0.5 rounded bg-black border border-white/10 text-[10px] font-mono text-orange-400">
                   Distortion: {result.forensicProcedure.visualLayoutAnalysis?.distortionScore}/100
                 </span>
               </div>
-              <ul className="space-y-1 text-[#A09890] text-[11px] list-disc list-inside">
+              <ul className="space-y-1 text-[#94A3B8] text-[11px] list-disc list-inside">
                 {result.forensicProcedure.visualLayoutAnalysis?.layoutAnomalies.map((an, i) => (
                   <li key={i} className="truncate">{an}</li>
                 ))}
@@ -460,10 +460,10 @@ Verified via ScamShield AI.`;
             </div>
 
             {/* Stage 5: Company & Contact Verification */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <Building className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <Building className="w-4 h-4 text-[#3B82F6]" />
                   5. Company & Authority Check
                 </span>
                 <span
@@ -476,8 +476,8 @@ Verified via ScamShield AI.`;
                   {result.forensicProcedure.companyContactVerification?.domainVerification}
                 </span>
               </div>
-              <p className="text-[#A09890]">
-                Claimed Entity: <strong className="text-[#F3EFEA]">{result.forensicProcedure.companyContactVerification?.claimedOrganization}</strong>
+              <p className="text-[#94A3B8]">
+                Claimed Entity: <strong className="text-[#F1F5F9]">{result.forensicProcedure.companyContactVerification?.claimedOrganization}</strong>
               </p>
               {result.forensicProcedure.companyContactVerification?.paymentBeneficiaryMismatch && (
                 <p className="text-red-400 font-semibold text-[11px]">
@@ -487,10 +487,10 @@ Verified via ScamShield AI.`;
             </div>
 
             {/* Stage 6: Suspicious Pattern Detection */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <Search className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <Search className="w-4 h-4 text-[#3B82F6]" />
                   6. Suspicious Pattern Detection
                 </span>
                 <span className="px-2 py-0.5 rounded bg-red-500/10 text-red-400 text-[10px] font-mono border border-red-500/20">
@@ -508,17 +508,17 @@ Verified via ScamShield AI.`;
             </div>
 
             {/* Stage 7: AI Reasoning */}
-            <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2 md:col-span-2">
+            <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2 md:col-span-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#F3EFEA] flex items-center gap-1.5">
-                  <Cpu className="w-4 h-4 text-[#C5A059]" />
+                <span className="font-bold text-[#F1F5F9] flex items-center gap-1.5">
+                  <Cpu className="w-4 h-4 text-[#3B82F6]" />
                   7. AI Reasoning Engine Verdict
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#C5A059]/15 text-[#E5C378] text-[10px] font-mono border border-[#C5A059]/30">
+                <span className="px-2 py-0.5 rounded bg-[#3B82F6]/15 text-[#93C5FD] text-[10px] font-mono border border-[#3B82F6]/30">
                   {result.forensicProcedure.aiReasoning?.modelEngine}
                 </span>
               </div>
-              <p className="text-xs text-[#E0D8D0] leading-relaxed">
+              <p className="text-xs text-[#E2E8F0] leading-relaxed">
                 {result.forensicProcedure.aiReasoning?.syntheticVerdict}
               </p>
             </div>
@@ -528,19 +528,19 @@ Verified via ScamShield AI.`;
 
       {/* Real-Time Temporal Timeline & Date Validation Module */}
       {result.temporalAnalysis && (
-        <div className="rounded-2xl bg-[#0A0A0A]/95 border border-[#C5A059]/30 p-5 sm:p-6 space-y-4 shadow-xl">
+        <div className="rounded-2xl bg-[#070B14]/95 border border-[#3B82F6]/30 p-5 sm:p-6 space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/30 text-[#E5C378]">
+              <div className="p-2.5 rounded-xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[#93C5FD]">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
+                <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
                   Real-Time Temporal Verification & Timeline Analysis
                 </h3>
-                <p className="text-xs text-[#A09890] flex items-center gap-1.5 mt-0.5">
+                <p className="text-xs text-[#94A3B8] flex items-center gap-1.5 mt-0.5">
                   <span>System Clock Anchor:</span>
-                  <strong className="text-[#E0D8D0] font-mono">{result.temporalAnalysis.currentFormattedDate}</strong>
+                  <strong className="text-[#E2E8F0] font-mono">{result.temporalAnalysis.currentFormattedDate}</strong>
                 </p>
               </div>
             </div>
@@ -554,7 +554,7 @@ Verified via ScamShield AI.`;
                     ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                     : result.temporalAnalysis.temporalVerdict === 'anachronistic_anomaly'
                     ? 'bg-red-500/15 text-red-300 border-red-500/30'
-                    : 'bg-white/5 text-[#A09890] border-white/10'
+                    : 'bg-white/5 text-[#94A3B8] border-white/10'
                 }`}
               >
                 {result.temporalAnalysis.temporalVerdict === 'consistent' && <CalendarCheck className="w-3.5 h-3.5" />}
@@ -573,13 +573,13 @@ Verified via ScamShield AI.`;
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#050505] border border-white/[0.05] text-xs text-[#D4CDC5] leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-[#04060A] border border-white/[0.05] text-xs text-[#CBD5E1] leading-relaxed">
             {result.temporalAnalysis.summary}
           </div>
 
           {result.temporalAnalysis.datesFound && result.temporalAnalysis.datesFound.length > 0 ? (
             <div className="space-y-2.5 pt-1">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#A09890] font-mono">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8] font-mono">
                 Detected Timestamp(s) & Chronological Breakdown ({result.temporalAnalysis.datesFound.length})
               </h4>
               <div className="grid grid-cols-1 gap-2.5">
@@ -591,11 +591,11 @@ Verified via ScamShield AI.`;
                   return (
                     <div
                       key={i}
-                      className="p-3.5 rounded-xl bg-[#050505] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-3.5 rounded-xl bg-[#04060A] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-[#F3EFEA] px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                          <span className="font-mono text-sm font-bold text-[#F1F5F9] px-2 py-0.5 rounded bg-white/5 border border-white/10">
                             {item.rawText}
                           </span>
                           <span
@@ -613,19 +613,19 @@ Verified via ScamShield AI.`;
                             <span>{item.temporalRelation}</span>
                           </span>
 
-                          <span className="text-[11px] text-[#A09890] font-mono">
+                          <span className="text-[11px] text-[#94A3B8] font-mono">
                             {item.formattedRelative}
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#A09890] leading-relaxed pt-0.5">
+                        <p className="text-xs text-[#94A3B8] leading-relaxed pt-0.5">
                           {item.notes}
                         </p>
                       </div>
 
                       {item.contextRole && (
                         <div className="shrink-0 text-right sm:text-left">
-                          <span className="inline-block px-2.5 py-1 rounded bg-[#C5A059]/10 border border-[#C5A059]/20 font-mono text-[10px] text-[#E5C378] capitalize">
+                          <span className="inline-block px-2.5 py-1 rounded bg-[#3B82F6]/10 border border-[#3B82F6]/20 font-mono text-[10px] text-[#93C5FD] capitalize">
                             {item.contextRole.replace('_', ' ')}
                           </span>
                         </div>
@@ -636,7 +636,7 @@ Verified via ScamShield AI.`;
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#706860] italic">
+            <p className="text-xs text-[#64748B] italic">
               No calendar dates, invoices dates, or countdowns detected in the input payload.
             </p>
           )}
@@ -667,23 +667,23 @@ Verified via ScamShield AI.`;
 
       {/* Document / PDF Metadata Card if available */}
       {result.documentMeta && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#1E1C1A] to-[#12100E] border border-[#C5A059]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#101723] to-[#0B1019] border border-[#3B82F6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
           <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-xl bg-[#C5A059]/20 border border-[#C5A059]/30 text-[#E5C378] shrink-0">
+            <div className="p-2.5 rounded-xl bg-[#3B82F6]/20 border border-[#3B82F6]/30 text-[#93C5FD] shrink-0">
               <FileText className="w-5 h-5 text-red-400" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C5A059] px-2 py-0.5 rounded bg-[#C5A059]/10 border border-[#C5A059]/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] px-2 py-0.5 rounded bg-[#3B82F6]/10 border border-[#3B82F6]/30">
                   {result.documentMeta.isPdf ? 'PDF Document' : 'Inspected File'}
                 </span>
-                <span className="text-xs text-[#A09890] font-mono">{result.documentMeta.formattedSize}</span>
+                <span className="text-xs text-[#94A3B8] font-mono">{result.documentMeta.formattedSize}</span>
               </div>
-              <h4 className="text-sm font-bold text-[#F3EFEA] mt-1 break-all">
+              <h4 className="text-sm font-bold text-[#F1F5F9] mt-1 break-all">
                 {result.documentMeta.fileName}
               </h4>
               {result.documentMeta.sourcePath && (
-                <p className="text-xs text-[#706860] font-mono mt-0.5">
+                <p className="text-xs text-[#64748B] font-mono mt-0.5">
                   Path: {result.documentMeta.sourcePath}
                 </p>
               )}
@@ -691,44 +691,44 @@ Verified via ScamShield AI.`;
           </div>
           {result.documentMeta.detectedAuthority && (
             <div className="px-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs shrink-0">
-              <span className="text-[#A09890] text-[10px] block uppercase font-mono">Claimed Authority:</span>
-              <span className="font-semibold text-[#E5C378]">{result.documentMeta.detectedAuthority}</span>
+              <span className="text-[#94A3B8] text-[10px] block uppercase font-mono">Claimed Authority:</span>
+              <span className="font-semibold text-[#93C5FD]">{result.documentMeta.detectedAuthority}</span>
             </div>
           )}
         </div>
       )}
 
       {/* Analyzed Snippet Accordion / Preview */}
-      <div className="rounded-xl bg-[#0A0A0A]/90 border border-white/[0.06] p-4 text-xs">
+      <div className="rounded-xl bg-[#070B14]/90 border border-white/[0.06] p-4 text-xs">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="font-mono text-[#A09890] uppercase tracking-wider">
+          <span className="font-mono text-[#94A3B8] uppercase tracking-wider">
             {result.documentMeta ? 'Extracted Document Payload / OCR Text:' : 'Inspected Payload Sample:'}
           </span>
           {result.extractedText && (
-            <span className="text-[10px] font-mono text-[#C5A059] bg-[#C5A059]/10 px-2 py-0.5 rounded border border-[#C5A059]/20">
+            <span className="text-[10px] font-mono text-[#3B82F6] bg-[#3B82F6]/10 px-2 py-0.5 rounded border border-[#3B82F6]/20">
               Gemini Vision OCR Processed
             </span>
           )}
         </div>
-        <div className="p-3 rounded-lg bg-[#050505] border border-white/[0.04] font-mono text-[#D4CDC5] break-words whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
+        <div className="p-3 rounded-lg bg-[#04060A] border border-white/[0.04] font-mono text-[#CBD5E1] break-words whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
           {result.extractedText || inputText}
         </div>
       </div>
 
       {/* Detected Signals Table */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
-        <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-[#C5A059]" />
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
+        <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-[#3B82F6]" />
           Detected Risk Signals ({signals.length})
         </h3>
 
         {signals.length === 0 ? (
-          <p className="text-xs text-[#A09890] py-3 text-center">No explicit threat signals triggered.</p>
+          <p className="text-xs text-[#94A3B8] py-3 text-center">No explicit threat signals triggered.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] text-[#A09890] uppercase font-mono text-[10px]">
+                <tr className="border-b border-white/[0.08] text-[#94A3B8] uppercase font-mono text-[10px]">
                   <th className="pb-2.5 font-bold">Signal Factor</th>
                   <th className="pb-2.5 font-bold">Finding & Quoted Evidence</th>
                   <th className="pb-2.5 font-bold text-right">Severity</th>
@@ -743,13 +743,13 @@ Verified via ScamShield AI.`;
 
                   return (
                     <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-3 pr-4 font-semibold text-[#E0D8D0] align-top whitespace-nowrap">
+                      <td className="py-3 pr-4 font-semibold text-[#E2E8F0] align-top whitespace-nowrap">
                         {sig.signal}
                       </td>
-                      <td className="py-3 pr-4 text-[#A09890] align-top leading-relaxed">
+                      <td className="py-3 pr-4 text-[#94A3B8] align-top leading-relaxed">
                         <p>{sig.finding}</p>
                         {sig.quote && (
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#C5A059]/10 text-[#E5C378] font-mono text-[11px] border border-[#C5A059]/20">
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded bg-[#3B82F6]/10 text-[#93C5FD] font-mono text-[11px] border border-[#3B82F6]/20">
                             "{sig.quote}"
                           </span>
                         )}
@@ -770,9 +770,9 @@ Verified via ScamShield AI.`;
 
       {/* Deep Evidence Breakdown Accordion */}
       {evidence && evidence.length > 0 && (
-        <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
-          <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C5A059]" />
+        <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
+          <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#3B82F6]" />
             Detailed Evidence & Red Flag Breakdown
           </h3>
 
@@ -782,30 +782,30 @@ Verified via ScamShield AI.`;
               return (
                 <div
                   key={idx}
-                  className="rounded-xl border border-white/[0.06] bg-[#050505] overflow-hidden transition-all"
+                  className="rounded-xl border border-white/[0.06] bg-[#04060A] overflow-hidden transition-all"
                 >
                   <button
                     onClick={() => setOpenEvidenceIndex(isOpen ? null : idx)}
                     className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-6 h-6 rounded-full bg-[#C5A059]/15 text-[#E5C378] font-mono text-xs font-bold flex items-center justify-center shrink-0 border border-[#C5A059]/30">
+                      <span className="w-6 h-6 rounded-full bg-[#3B82F6]/15 text-[#93C5FD] font-mono text-xs font-bold flex items-center justify-center shrink-0 border border-[#3B82F6]/30">
                         {idx + 1}
                       </span>
-                      <h4 className="text-xs sm:text-sm font-semibold text-[#F3EFEA] truncate">{item.title}</h4>
+                      <h4 className="text-xs sm:text-sm font-semibold text-[#F1F5F9] truncate">{item.title}</h4>
                     </div>
-                    {isOpen ? <ChevronUp className="w-4 h-4 text-[#A09890]" /> : <ChevronDown className="w-4 h-4 text-[#A09890]" />}
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-[#94A3B8]" /> : <ChevronDown className="w-4 h-4 text-[#94A3B8]" />}
                   </button>
 
                   {isOpen && (
-                    <div className="p-4 pt-0 text-xs text-[#A09890] space-y-2.5 border-t border-white/[0.04]">
+                    <div className="p-4 pt-0 text-xs text-[#94A3B8] space-y-2.5 border-t border-white/[0.04]">
                       {item.quote && item.quote !== 'N/A' && (
-                        <div className="p-2.5 rounded-lg bg-[#C5A059]/10 border-l-2 border-[#C5A059] font-mono text-[11px] text-[#E5C378]">
+                        <div className="p-2.5 rounded-lg bg-[#3B82F6]/10 border-l-2 border-[#3B82F6] font-mono text-[11px] text-[#93C5FD]">
                           "{item.quote}"
                         </div>
                       )}
-                      <p className="leading-relaxed text-[#A09890]">
-                        <strong className="text-[#F3EFEA] block mb-1">Why this indicates fraud:</strong>
+                      <p className="leading-relaxed text-[#94A3B8]">
+                        <strong className="text-[#F1F5F9] block mb-1">Why this indicates fraud:</strong>
                         {item.explanation}
                       </p>
                     </div>
@@ -818,49 +818,49 @@ Verified via ScamShield AI.`;
       )}
 
       {/* AI Behavioral Reasoning Card */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-5 sm:p-6 space-y-3 shadow-xl">
-        <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
-          <Info className="w-4 h-4 text-[#C5A059]" />
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-5 sm:p-6 space-y-3 shadow-xl">
+        <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
+          <Info className="w-4 h-4 text-[#3B82F6]" />
           Technical & Psychological Reasoning
         </h3>
-        <p className="text-xs sm:text-sm text-[#A09890] leading-relaxed font-sans bg-[#050505] p-4 rounded-xl border border-white/[0.05]">
+        <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed font-sans bg-[#04060A] p-4 rounded-xl border border-white/[0.05]">
           {reasoning}
         </p>
       </div>
 
       {/* Recommended Immediate Actions */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
-        <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
+        <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           Recommended Next Steps
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {actions.map((act, idx) => (
-            <div key={idx} className="p-3.5 rounded-xl bg-[#050505] border border-white/[0.05] space-y-1">
+            <div key={idx} className="p-3.5 rounded-xl bg-[#04060A] border border-white/[0.05] space-y-1">
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold flex items-center justify-center shrink-0">
                   {idx + 1}
                 </span>
-                <h4 className="text-xs font-bold text-[#E0D8D0]">{act.title}</h4>
+                <h4 className="text-xs font-bold text-[#E2E8F0]">{act.title}</h4>
               </div>
-              <p className="text-xs text-[#A09890] leading-relaxed pl-7">{act.description}</p>
+              <p className="text-xs text-[#94A3B8] leading-relaxed pl-7">{act.description}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Verification Steps & Official Directory */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
-        <h3 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
-          <Building className="w-4 h-4 text-[#C5A059]" />
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-5 sm:p-6 space-y-4 shadow-xl">
+        <h3 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
+          <Building className="w-4 h-4 text-[#3B82F6]" />
           Independent Verification & Reporting Channels
         </h3>
 
         <div className="space-y-2">
           {verificationSteps.map((step, idx) => (
-            <div key={idx} className="flex items-start gap-2.5 text-xs text-[#A09890]">
-              <span className="text-[#C5A059] font-bold shrink-0 mt-0.5">•</span>
+            <div key={idx} className="flex items-start gap-2.5 text-xs text-[#94A3B8]">
+              <span className="text-[#3B82F6] font-bold shrink-0 mt-0.5">•</span>
               <span>{step}</span>
             </div>
           ))}
@@ -872,9 +872,9 @@ Verified via ScamShield AI.`;
             href="https://cybercrime.gov.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] text-xs font-medium transition-all hover:border-[#C5A059]/30"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E2E8F0] border border-white/[0.08] text-xs font-medium transition-all hover:border-[#3B82F6]/30"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#C5A059]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>cybercrime.gov.in (National Portal) ↗</span>
           </a>
 
@@ -890,9 +890,9 @@ Verified via ScamShield AI.`;
             href="https://sancharsaathi.gov.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] text-xs font-medium transition-all hover:border-[#C5A059]/30"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E2E8F0] border border-white/[0.08] text-xs font-medium transition-all hover:border-[#3B82F6]/30"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#C5A059]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>Sanchar Saathi (Report Fake SMS) ↗</span>
           </a>
         </div>

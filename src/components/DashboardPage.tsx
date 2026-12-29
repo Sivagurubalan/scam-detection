@@ -90,13 +90,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'url': return <Globe className="w-4 h-4 text-[#C5A059]" />;
-      case 'email': return <Mail className="w-4 h-4 text-[#E5C378]" />;
+      case 'url': return <Globe className="w-4 h-4 text-[#3B82F6]" />;
+      case 'email': return <Mail className="w-4 h-4 text-[#93C5FD]" />;
       case 'sms': return <MessageSquare className="w-4 h-4 text-amber-400" />;
-      case 'job': return <Briefcase className="w-4 h-4 text-[#D4AF37]" />;
+      case 'job': return <Briefcase className="w-4 h-4 text-[#60A5FA]" />;
       case 'product': return <ShoppingBag className="w-4 h-4 text-rose-400" />;
       case 'screenshot': return <Camera className="w-4 h-4 text-emerald-400" />;
-      default: return <Layers className="w-4 h-4 text-[#A09890]" />;
+      default: return <Layers className="w-4 h-4 text-[#94A3B8]" />;
     }
   };
 
@@ -117,14 +117,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30 text-[#E5C378] text-xs font-semibold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[#93C5FD] text-xs font-semibold uppercase tracking-wider mb-2">
             <LayoutDashboard className="w-3.5 h-3.5" />
             Security Intelligence
           </div>
-          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#F3EFEA]">
+          <h1 className="font-sans text-2xl sm:text-4xl font-extrabold text-[#F1F5F9]">
             Security & Threat Dashboard
           </h1>
-          <p className="text-xs sm:text-sm text-[#A09890]">
+          <p className="text-xs sm:text-sm text-[#94A3B8]">
             Real-time audit log of all inspected URLs, messages, job postings, and media attachments.
           </p>
         </div>
@@ -132,9 +132,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCsv}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] text-xs font-medium transition-all hover:border-[#C5A059]/30"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#E2E8F0] border border-white/[0.08] text-xs font-medium transition-all hover:border-[#3B82F6]/30"
           >
-            <Download className="w-3.5 h-3.5 text-[#C5A059]" />
+            <Download className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>Export CSV</span>
           </button>
           {confirmClear ? (
@@ -151,7 +151,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </button>
               <button
                 onClick={() => setConfirmClear(false)}
-                className="px-2 py-1 rounded-lg bg-white/10 text-[#E0D8D0] text-xs transition-colors"
+                className="px-2 py-1 rounded-lg bg-white/10 text-[#E2E8F0] text-xs transition-colors"
               >
                 No
               </button>
@@ -170,61 +170,61 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* Metrics Cards Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] backdrop-blur-xl space-y-1 shadow-xl">
-          <div className="flex items-center justify-between text-[#A09890] text-xs font-medium">
+        <div className="p-5 rounded-2xl bg-[#070B14]/95 border border-white/[0.08] backdrop-blur-xl space-y-1 shadow-xl">
+          <div className="flex items-center justify-between text-[#94A3B8] text-xs font-medium">
             <span>Total Inspected</span>
-            <Layers className="w-4 h-4 text-[#C5A059]" />
+            <Layers className="w-4 h-4 text-[#3B82F6]" />
           </div>
-          <p className="font-heading text-3xl font-black text-[#F3EFEA]">{total}</p>
-          <span className="text-[11px] text-[#A09890]">Payload checks recorded</span>
+          <p className="font-sans text-3xl font-black text-[#F1F5F9]">{total}</p>
+          <span className="text-[11px] text-[#94A3B8]">Payload checks recorded</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0A0A0A]/95 border border-red-500/20 backdrop-blur-xl space-y-1 shadow-xl">
+        <div className="p-5 rounded-2xl bg-[#070B14]/95 border border-red-500/20 backdrop-blur-xl space-y-1 shadow-xl">
           <div className="flex items-center justify-between text-red-400 text-xs font-medium">
             <span>Critical / High Risk</span>
             <ShieldAlert className="w-4 h-4 text-red-400" />
           </div>
-          <p className="font-heading text-3xl font-black text-red-400">{criticalAndHigh}</p>
+          <p className="font-sans text-3xl font-black text-red-400">{criticalAndHigh}</p>
           <span className="text-[11px] text-red-400/70">Severe phishing & scams</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0A0A0A]/95 border border-amber-500/20 backdrop-blur-xl space-y-1 shadow-xl">
+        <div className="p-5 rounded-2xl bg-[#070B14]/95 border border-amber-500/20 backdrop-blur-xl space-y-1 shadow-xl">
           <div className="flex items-center justify-between text-amber-400 text-xs font-medium">
             <span>Suspicious / Caution</span>
             <AlertTriangle className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="font-heading text-3xl font-black text-amber-400">{suspiciousAndCaution}</p>
+          <p className="font-sans text-3xl font-black text-amber-400">{suspiciousAndCaution}</p>
           <span className="text-[11px] text-amber-400/70">Elevated caution needed</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0A0A0A]/95 border border-emerald-500/20 backdrop-blur-xl space-y-1 shadow-xl">
+        <div className="p-5 rounded-2xl bg-[#070B14]/95 border border-emerald-500/20 backdrop-blur-xl space-y-1 shadow-xl">
           <div className="flex items-center justify-between text-emerald-400 text-xs font-medium">
             <span>Safe / Low Risk</span>
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
           </div>
-          <p className="font-heading text-3xl font-black text-emerald-400">{safe}</p>
+          <p className="font-sans text-3xl font-black text-emerald-400">{safe}</p>
           <span className="text-[11px] text-emerald-400/70">Authentic & verified</span>
         </div>
       </div>
 
       {/* History Log Section */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-5 sm:p-6 backdrop-blur-xl space-y-5 shadow-xl">
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-5 sm:p-6 backdrop-blur-xl space-y-5 shadow-xl">
         
         {/* Search & Filter Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#A09890] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search historical scans by keyword or type..."
-              className="w-full pl-10 pr-4 py-2 bg-[#050505] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-[#E0D8D0] placeholder:text-[#6E665E] focus:outline-none focus:border-[#C5A059]/50"
+              className="w-full pl-10 pr-4 py-2 bg-[#04060A] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-[#E2E8F0] placeholder:text-[#475569] focus:outline-none focus:border-[#3B82F6]/50"
             />
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <span className="text-xs text-[#A09890] flex items-center gap-1 shrink-0 mr-1">
+            <span className="text-xs text-[#94A3B8] flex items-center gap-1 shrink-0 mr-1">
               <Filter className="w-3.5 h-3.5" />
             </span>
             {[
@@ -239,8 +239,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={() => setSelectedFilter(f.id as any)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 ${
                   selectedFilter === f.id
-                    ? 'bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40'
-                    : 'text-[#A09890] hover:text-[#E0D8D0] hover:bg-white/[0.03]'
+                    ? 'bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/40'
+                    : 'text-[#94A3B8] hover:text-[#E2E8F0] hover:bg-white/[0.03]'
                 }`}
               >
                 {f.label}
@@ -251,8 +251,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         {/* History Item Cards */}
         {filteredHistory.length === 0 ? (
-          <div className="text-center py-16 text-[#A09890] space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/[0.04] flex items-center justify-center mx-auto text-[#7E7770]">
+          <div className="text-center py-16 text-[#94A3B8] space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.04] flex items-center justify-center mx-auto text-[#64748B]">
               <Search className="w-6 h-6" />
             </div>
             <p className="text-sm font-medium">No analysis records matching filter criteria.</p>
@@ -269,21 +269,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <div
                   key={item.id}
                   onClick={() => onSelectReport(item.result)}
-                  className="group p-4 rounded-xl bg-[#050505] hover:bg-[#0E0E0E] border border-white/[0.06] hover:border-[#C5A059]/30 transition-all cursor-pointer flex items-center justify-between gap-4"
+                  className="group p-4 rounded-xl bg-[#04060A] hover:bg-[#0B1019] border border-white/[0.06] hover:border-[#3B82F6]/30 transition-all cursor-pointer flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                       {getTypeIcon(item.type)}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs sm:text-sm font-semibold text-[#E0D8D0] truncate group-hover:text-[#E5C378] transition-colors">
+                      <p className="text-xs sm:text-sm font-semibold text-[#E2E8F0] truncate group-hover:text-[#93C5FD] transition-colors">
                         {item.inputPreview}
                       </p>
-                      <div className="flex items-center gap-3 text-[11px] text-[#A09890] mt-0.5">
+                      <div className="flex items-center gap-3 text-[11px] text-[#94A3B8] mt-0.5">
                         <span className="capitalize font-mono">{item.type}</span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#A09890]" />
+                          <Clock className="w-3 h-3 text-[#94A3B8]" />
                           {timeAgo(item.timestamp)}
                         </span>
                       </div>
@@ -294,7 +294,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     <div className={`px-3 py-1 rounded-full text-xs font-mono font-bold border ${scoreColor}`}>
                       {item.score}/100
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#A09890] group-hover:text-[#C5A059] group-hover:translate-x-1 transition-all hidden sm:block" />
+                    <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#3B82F6] group-hover:translate-x-1 transition-all hidden sm:block" />
                   </div>
                 </div>
               );

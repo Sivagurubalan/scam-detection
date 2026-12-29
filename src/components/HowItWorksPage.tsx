@@ -31,67 +31,67 @@ export const HowItWorksPage: React.FC = () => {
       
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30 text-[#E5C378] text-xs font-semibold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[#93C5FD] text-xs font-semibold uppercase tracking-wider">
           <Cpu className="w-3.5 h-3.5" />
           Multi-Layer Architecture
         </div>
-        <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#F3EFEA]">
+        <h1 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#F1F5F9]">
           How ScamShield AI Analyzes Content
         </h1>
-        <p className="text-xs sm:text-sm text-[#A09890]">
+        <p className="text-xs sm:text-sm text-[#94A3B8]">
           Transparency by design. Our dual-engine pipeline combines client-side heuristic rules with Gemini 3.7 Flash reasoning.
         </p>
       </div>
 
       {/* Visual Pipeline Flow */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl">
-        <h2 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#C5A059]" />
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-6 shadow-xl">
+        <h2 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
+          <Layers className="w-4 h-4 text-[#3B82F6]" />
           End-to-End Verification Pipeline
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           
           {/* Step 1 */}
-          <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2 relative">
-            <div className="w-7 h-7 rounded-lg bg-[#C5A059]/20 text-[#E5C378] font-mono text-xs font-bold flex items-center justify-center">
+          <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2 relative">
+            <div className="w-7 h-7 rounded-lg bg-[#3B82F6]/20 text-[#93C5FD] font-mono text-xs font-bold flex items-center justify-center">
               01
             </div>
-            <h3 className="text-xs font-bold text-[#F3EFEA]">Input Classification</h3>
-            <p className="text-[11px] text-[#A09890] leading-relaxed">
+            <h3 className="text-xs font-bold text-[#F1F5F9]">Input Classification</h3>
+            <p className="text-[11px] text-[#94A3B8] leading-relaxed">
               Auto-classifies content into URL, Banking SMS, Work-From-Home Job, E-Commerce Deal, or Screenshot OCR.
             </p>
           </div>
 
           {/* Step 2 */}
-          <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2 relative">
-            <div className="w-7 h-7 rounded-lg bg-[#D4AF37]/20 text-[#E5C378] font-mono text-xs font-bold flex items-center justify-center">
+          <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2 relative">
+            <div className="w-7 h-7 rounded-lg bg-[#60A5FA]/20 text-[#93C5FD] font-mono text-xs font-bold flex items-center justify-center">
               02
             </div>
-            <h3 className="text-xs font-bold text-[#F3EFEA]">Heuristic Matrix</h3>
-            <p className="text-[11px] text-[#A09890] leading-relaxed">
+            <h3 className="text-xs font-bold text-[#F1F5F9]">Heuristic Matrix</h3>
+            <p className="text-[11px] text-[#94A3B8] leading-relaxed">
               Checks 80+ patterns including Levenshtein brand lookalikes, TLD reputation, and urgency language.
             </p>
           </div>
 
           {/* Step 3 */}
-          <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2 relative">
-            <div className="w-7 h-7 rounded-lg bg-[#C5A059]/20 text-[#E5C378] font-mono text-xs font-bold flex items-center justify-center">
+          <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2 relative">
+            <div className="w-7 h-7 rounded-lg bg-[#3B82F6]/20 text-[#93C5FD] font-mono text-xs font-bold flex items-center justify-center">
               03
             </div>
-            <h3 className="text-xs font-bold text-[#F3EFEA]">Gemini 3.7 Neural AI</h3>
-            <p className="text-[11px] text-[#A09890] leading-relaxed">
+            <h3 className="text-xs font-bold text-[#F1F5F9]">Gemini 3.7 Neural AI</h3>
+            <p className="text-[11px] text-[#94A3B8] leading-relaxed">
               Synthesizes psychological social-engineering cues and extracts exact suspicious quotes.
             </p>
           </div>
 
           {/* Step 4 */}
-          <div className="p-4 rounded-xl bg-[#050505] border border-white/[0.06] space-y-2 relative">
+          <div className="p-4 rounded-xl bg-[#04060A] border border-white/[0.06] space-y-2 relative">
             <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold flex items-center justify-center">
               04
             </div>
-            <h3 className="text-xs font-bold text-[#F3EFEA]">Risk Assessment</h3>
-            <p className="text-[11px] text-[#A09890] leading-relaxed">
+            <h3 className="text-xs font-bold text-[#F1F5F9]">Risk Assessment</h3>
+            <p className="text-[11px] text-[#94A3B8] leading-relaxed">
               Generates an evidence report, 0-100 animated risk score gauge, and emergency action checklist.
             </p>
           </div>
@@ -100,19 +100,19 @@ export const HowItWorksPage: React.FC = () => {
       </div>
 
       {/* Heuristic Scoring Breakdown Table */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-5 shadow-xl">
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-5 shadow-xl">
         <div className="flex items-center justify-between">
-          <h2 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[#C5A059]" />
+          <h2 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-[#3B82F6]" />
             Heuristic Rule Weights & Rationale
           </h2>
-          <span className="text-xs font-mono text-[#A09890]">Score Range: 0 - 100</span>
+          <span className="text-xs font-mono text-[#94A3B8]">Score Range: 0 - 100</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[#A09890] uppercase font-mono text-[10px]">
+              <tr className="border-b border-white/[0.08] text-[#94A3B8] uppercase font-mono text-[10px]">
                 <th className="pb-2.5 font-bold">Threat Indicator</th>
                 <th className="pb-2.5 font-bold">Score Added</th>
                 <th className="pb-2.5 font-bold">Security Rationale</th>
@@ -121,9 +121,9 @@ export const HowItWorksPage: React.FC = () => {
             <tbody className="divide-y divide-white/[0.04]">
               {heuristicWeights.map((hw, idx) => (
                 <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-3 pr-4 font-semibold text-[#E0D8D0]">{hw.signal}</td>
+                  <td className="py-3 pr-4 font-semibold text-[#E2E8F0]">{hw.signal}</td>
                   <td className="py-3 pr-4 font-mono font-bold text-red-400 whitespace-nowrap">{hw.weight}</td>
-                  <td className="py-3 text-[#A09890]">{hw.reason}</td>
+                  <td className="py-3 text-[#94A3B8]">{hw.reason}</td>
                 </tr>
               ))}
             </tbody>
@@ -132,8 +132,8 @@ export const HowItWorksPage: React.FC = () => {
       </div>
 
       {/* Risk Severity Scale */}
-      <div className="rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-4 shadow-xl">
-        <h2 className="font-heading text-base font-bold text-[#F3EFEA] flex items-center gap-2">
+      <div className="rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-xl space-y-4 shadow-xl">
+        <h2 className="font-sans text-base font-bold text-[#F1F5F9] flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           Risk Severity Categories
         </h2>

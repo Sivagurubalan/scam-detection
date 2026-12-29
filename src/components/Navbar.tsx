@@ -1,26 +1,12 @@
-/**
- * ScamShield AI — Ultra-Dark Frosted Glass Navigation Bar
- */
-
-import React, { useState } from 'react';
-import {
-  ScanSearch,
-  LayoutDashboard,
-  BookOpen,
-  ShieldAlert,
-  Cpu,
-  Lock,
-  Settings as SettingsIcon,
-  Menu,
-  X,
-  Sparkles,
-} from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Menu, X, Settings as SettingsIcon } from 'lucide-react';
 import { PageId } from '../types';
 import { BrandLogo } from './BrandLogo';
 
 interface NavbarProps {
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
+  onJumpToSection: (sectionId: string) => void;
   onOpenSettings: () => void;
   onOpenChatbot?: () => void;
   isAiOnline?: boolean;
@@ -29,199 +15,172 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentPage,
   onNavigate,
+  onJumpToSection,
   onOpenSettings,
-  onOpenChatbot,
-  isAiOnline = true,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const navItems = [
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 32);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const links: Array<{
+    key: string;
+    label: string;
+    active: boolean;
+    onClick: () => void;
+  }> = [
     {
-      id: 'home' as PageId,
-      label: 'Analyze',
-      icon: ScanSearch,
+      key: 'home',
+      label: 'Home',
+      active: currentPage === 'home',
+      onClick: () => {
+        onNavigate('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
     },
     {
-      id: 'dashboard' as PageId,
-      label: 'Threat Dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      id: 'learn' as PageId,
-      label: 'Scam Hub',
-      icon: BookOpen,
-    },
-    {
-      id: 'emergency' as PageId,
-      label: 'Emergency',
-      icon: ShieldAlert,
-      isEmergency: true,
-    },
-    {
-      id: 'how' as PageId,
+      key: 'how',
       label: 'How It Works',
-      icon: Cpu,
+      active: currentPage === 'how',
+      onClick: () => onJumpToSection('how'),
     },
     {
-      id: 'privacy' as PageId,
-      label: 'Privacy',
-      icon: Lock,
+      key: 'protection',
+      label: 'Protection',
+      active: false,
+      onClick: () => onJumpToSection('threats'),
+    },
+    {
+      key: 'analyze',
+      label: 'Analyze',
+      active: currentPage === 'report',
+      onClick: () => onJumpToSection('analyze'),
+    },
+    {
+      key: 'about',
+      label: 'About',
+      active: currentPage === 'privacy',
+      onClick: () => onJumpToSection('about'),
     },
   ];
 
-  const handleItemClick = (page: PageId) => {
-    onNavigate(page);
+  const handleLinkClick = (fn: () => void) => {
+    fn();
     setMobileMenuOpen(false);
   };
 
+  const solidHeader = scrolled || currentPage !== 'home' || mobileMenuOpen;
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#050505]/80 backdrop-blur-2xl transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        
-        {/* Brand Identity / Shield Logo */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => onNavigate('home')}
-            className="flex items-center gap-3 text-left group focus:outline-none"
-            aria-label="ScamShield AI Homepage"
-          >
-            <BrandLogo size="md" />
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <span className="font-heading font-bold text-base sm:text-lg tracking-tight text-[#F3EFEA] group-hover:text-[#E5C378] transition-colors">
-                  ScamShield
-                </span>
-                <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40 tracking-wider">
-                  AI DEFENSE
-                </span>
-              </div>
-              <span className="text-[10px] text-[#A09890] font-sans tracking-tight hidden sm:block">
-                Multimodal Fraud & Deepfake Threat Intelligence
-              </span>
-            </div>
-          </button>
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
+        solidHeader
+          ? 'bg-[#05080f]/94 border-b border-slate-200/10'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-6">
+        {/* Zone 1: Brand Identity */}
+        <button
+          onClick={() => {
+            onNavigate('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="flex items-center shrink-0 focus:outline-none cursor-pointer"
+          aria-label="ScamShield Homepage"
+        >
+          <BrandLogo size="md" />
+        </button>
 
-          {/* Engine Status Indicator */}
-          <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-white/[0.08]">
-            <span className="relative flex h-2 w-2">
-              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                isAiOnline ? 'bg-emerald-400' : 'bg-amber-400'
-              }`} />
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${
-                isAiOnline ? 'bg-emerald-500' : 'bg-amber-500'
-              }`} />
-            </span>
-            <span className="text-[11px] font-mono text-[#A09890]">
-              {isAiOnline ? 'NVIDIA NIM + GEMINI ACTIVE' : 'HEURISTIC MATRIX ACTIVE'}
-            </span>
-          </div>
-        </div>
-
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1 p-1 bg-white/[0.03] border border-white/[0.08] rounded-2xl">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
-
-            if (item.isEmergency) {
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => onNavigate(item.id)}
-                  id={`nav-link-${item.id}`}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
-                    isActive
-                      ? 'bg-red-500/25 text-red-300 border border-red-500/50 shadow-sm shadow-red-900/30'
-                      : 'text-red-400 hover:text-red-300 hover:bg-red-500/10'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            }
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => onNavigate(item.id)}
-                id={`nav-link-${item.id}`}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 ${
-                  isActive
-                    ? 'bg-[#C5A059]/20 text-[#F5E4B5] border border-[#C5A059]/40 shadow-sm shadow-[#C5A059]/15'
-                    : 'text-[#A09890] hover:text-[#F3EFEA] hover:bg-white/[0.05]'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#C5A059]' : 'text-[#A09890]'}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+        {/* Zone 2: Minimal Single-Line Navigation */}
+        <nav className="hidden md:flex items-center gap-7 lg:gap-8" aria-label="Primary">
+          {links.map((link) => (
+            <button
+              key={link.key}
+              onClick={link.onClick}
+              className={`relative py-2 text-[13px] font-medium tracking-tight whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                link.active ? 'text-white' : 'text-[#94a3b8] hover:text-white'
+              }`}
+            >
+              {link.label}
+              {link.active && (
+                <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#3b82f6]" />
+              )}
+            </button>
+          ))}
         </nav>
 
-        {/* Right Actions: Protocol Advisor & Settings */}
-        <div className="flex items-center gap-2">
-          {onOpenChatbot && (
-            <button
-              onClick={onOpenChatbot}
-              id="nav-gemini-advisor-btn"
-              aria-label="Open Gemini Protocol Advisor"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-black bg-gradient-to-r from-[#C5A059] to-[#E5C378] hover:from-[#D8B469] hover:to-[#F2DFA7] transition-all duration-200 shadow-md shadow-[#C5A059]/20"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Protocol Advisor</span>
-            </button>
-          )}
-
+        {/* Zone 3: Single Primary Action + subtle preferences */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={onOpenSettings}
             id="nav-settings-btn"
             aria-label="Open Settings"
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl glass-pill text-xs font-medium text-[#E0D8D0] hover:border-[#C5A059]/40 hover:text-[#F3EFEA] transition-all duration-200"
+            className="hidden sm:inline-flex items-center justify-center w-9 h-9 text-[#94a3b8] hover:text-white border border-slate-200/12 hover:border-slate-200/30 transition-colors cursor-pointer shrink-0"
           >
-            <SettingsIcon className="w-3.5 h-3.5 text-[#A09890] hover:rotate-45 transition-transform" />
-            <span className="hidden sm:inline">Settings</span>
+            <SettingsIcon className="w-4 h-4" />
           </button>
 
-          {/* Mobile Menu Button */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => onJumpToSection('analyze')}
+            id="nav-analyze-cta"
+            className="hidden sm:inline-flex items-center justify-center px-4 py-2 bg-[#e2e8f0] hover:bg-white text-[#04060a] text-[13px] font-semibold tracking-tight whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            Analyze Content
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen((v) => !v)}
             id="mobile-menu-toggle-btn"
             aria-label="Toggle menu"
-            className="md:hidden p-2 rounded-xl glass-pill text-[#A09890] hover:text-[#E0D8D0]"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 text-[#cbd5e1] border border-slate-200/15 cursor-pointer"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0C0B0A]/95 border-b border-white/[0.08] px-4 py-4 space-y-2 backdrop-blur-2xl animate-in slide-in-from-top-4 duration-200">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
-
-            return (
+        <div className="md:hidden bg-[#05080f] border-b border-slate-200/10 px-5 py-5 space-y-1">
+          {links.map((link) => (
+            <button
+              key={link.key}
+              onClick={() => handleLinkClick(link.onClick)}
+              className={`w-full text-left py-3 px-2 text-sm font-medium border-b border-slate-200/[0.06] cursor-pointer ${
+                link.active ? 'text-[#60a5fa]' : 'text-[#cbd5e1]'
+              }`}
+            >
+              {link.label}
+            </button>
+          ))}
+          <div className="pt-4 flex flex-col gap-2.5">
+            <button
+              onClick={() => handleLinkClick(() => onJumpToSection('analyze'))}
+              className="w-full py-3 bg-[#e2e8f0] text-[#04060a] text-sm font-semibold cursor-pointer"
+            >
+              Analyze Content
+            </button>
+            <div className="grid grid-cols-2 gap-2.5">
               <button
-                key={item.id}
-                onClick={() => handleItemClick(item.id)}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-[#C5A059]/15 text-[#E5C378] border border-[#C5A059]/30'
-                    : item.isEmergency
-                    ? 'text-red-400 bg-red-500/10 border border-red-500/20'
-                    : 'text-[#A09890] hover:bg-white/[0.04]'
-                }`}
+                onClick={() => handleLinkClick(() => onNavigate('dashboard'))}
+                className="py-2.5 border border-slate-200/15 text-[#cbd5e1] text-xs font-medium cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${item.isEmergency ? 'text-red-400' : isActive ? 'text-[#C5A059]' : 'text-[#A09890]'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]" />}
+                History
               </button>
-            );
-          })}
+              <button
+                onClick={() => handleLinkClick(onOpenSettings)}
+                className="py-2.5 border border-slate-200/15 text-[#cbd5e1] text-xs font-medium cursor-pointer"
+              >
+                Settings
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </header>

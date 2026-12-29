@@ -32,13 +32,13 @@ export const LearnPage: React.FC = () => {
 
   const getCategoryIcon = (icon: string) => {
     switch (icon) {
-      case 'Briefcase': return <Briefcase className="w-5 h-5 text-[#C5A059]" />;
-      case 'Landmark': return <Landmark className="w-5 h-5 text-[#E5C378]" />;
+      case 'Briefcase': return <Briefcase className="w-5 h-5 text-[#3B82F6]" />;
+      case 'Landmark': return <Landmark className="w-5 h-5 text-[#93C5FD]" />;
       case 'ShoppingBag': return <ShoppingBag className="w-5 h-5 text-rose-400" />;
       case 'ShieldAlert': return <ShieldAlert className="w-5 h-5 text-red-400" />;
       case 'TrendingUp': return <TrendingUp className="w-5 h-5 text-emerald-400" />;
       case 'Package': return <Package className="w-5 h-5 text-amber-400" />;
-      default: return <BookOpen className="w-5 h-5 text-[#C5A059]" />;
+      default: return <BookOpen className="w-5 h-5 text-[#3B82F6]" />;
     }
   };
 
@@ -47,26 +47,26 @@ export const LearnPage: React.FC = () => {
       
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30 text-[#E5C378] text-xs font-semibold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[#93C5FD] text-xs font-semibold uppercase tracking-wider">
           <BookOpen className="w-3.5 h-3.5" />
           Fraud Knowledge Base
         </div>
-        <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#F3EFEA]">
+        <h1 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#F1F5F9]">
           Scam Defense Encyclopedia
         </h1>
-        <p className="text-xs sm:text-sm text-[#A09890]">
+        <p className="text-xs sm:text-sm text-[#94A3B8]">
           Learn the anatomical patterns, deceptive psychological triggers, and technical red flags of widespread cyber fraud.
         </p>
 
         {/* Search Bar */}
         <div className="relative max-w-md mx-auto pt-2">
-          <Search className="w-4 h-4 text-[#A09890] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search scam types, e.g. 'Telegram job', 'KYC', 'Courier'..."
-            className="w-full pl-10 pr-4 py-2.5 bg-[#0A0A0A] border border-white/[0.1] rounded-xl text-xs sm:text-sm text-[#E0D8D0] placeholder:text-[#6E665E] focus:outline-none focus:border-[#C5A059]/50"
+            className="w-full pl-10 pr-4 py-2.5 bg-[#070B14] border border-white/[0.1] rounded-xl text-xs sm:text-sm text-[#E2E8F0] placeholder:text-[#475569] focus:outline-none focus:border-[#3B82F6]/50"
           />
         </div>
       </div>
@@ -76,7 +76,7 @@ export const LearnPage: React.FC = () => {
         
         {/* Left Category Selection List */}
         <div className="lg:col-span-5 space-y-2.5">
-          <h3 className="text-xs font-mono uppercase tracking-wider text-[#A09890] px-1 mb-2">
+          <h3 className="text-xs font-mono uppercase tracking-wider text-[#94A3B8] px-1 mb-2">
             Categories ({filteredCategories.length})
           </h3>
 
@@ -89,44 +89,44 @@ export const LearnPage: React.FC = () => {
                 onClick={() => setSelectedCategory(cat)}
                 className={`w-full text-left p-4 rounded-xl border transition-all flex items-start gap-3.5 ${
                   isSelected
-                    ? 'bg-gradient-to-r from-[#1A140B] to-[#0D0D0D] border-[#C5A059]/50 shadow-lg shadow-[#C5A059]/10'
-                    : 'bg-[#0A0A0A]/90 hover:bg-[#121212] border-white/[0.06]'
+                    ? 'bg-gradient-to-r from-[#1A140B] to-[#0D0D0D] border-[#3B82F6]/50 shadow-lg shadow-[#3B82F6]/10'
+                    : 'bg-[#070B14]/90 hover:bg-[#121212] border-white/[0.06]'
                 }`}
               >
-                <div className={`p-2 rounded-lg shrink-0 ${isSelected ? 'bg-[#C5A059]/20' : 'bg-white/[0.04]'}`}>
+                <div className={`p-2 rounded-lg shrink-0 ${isSelected ? 'bg-[#3B82F6]/20' : 'bg-white/[0.04]'}`}>
                   {getCategoryIcon(cat.icon)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className={`text-xs sm:text-sm font-bold truncate ${isSelected ? 'text-[#E5C378]' : 'text-[#E0D8D0]'}`}>
+                  <h4 className={`text-xs sm:text-sm font-bold truncate ${isSelected ? 'text-[#93C5FD]' : 'text-[#E2E8F0]'}`}>
                     {cat.title}
                   </h4>
-                  <p className="text-xs text-[#A09890] line-clamp-2 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#94A3B8] line-clamp-2 mt-0.5 leading-relaxed">
                     {cat.desc}
                   </p>
                   <div className="flex flex-wrap gap-1 mt-2">
                     {cat.tags.slice(0, 2).map((t, idx) => (
-                      <span key={idx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#A09890] border border-white/[0.04]">
+                      <span key={idx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.04] text-[#94A3B8] border border-white/[0.04]">
                         {t}
                       </span>
                     ))}
                   </div>
                 </div>
-                <ChevronRight className={`w-4 h-4 shrink-0 mt-1 transition-transform ${isSelected ? 'text-[#C5A059] translate-x-1' : 'text-[#6E665E]'}`} />
+                <ChevronRight className={`w-4 h-4 shrink-0 mt-1 transition-transform ${isSelected ? 'text-[#3B82F6] translate-x-1' : 'text-[#475569]'}`} />
               </button>
             );
           })}
         </div>
 
         {/* Right Detail Panel */}
-        <div className="lg:col-span-7 rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-6 sm:p-7 backdrop-blur-xl space-y-6 shadow-xl">
+        <div className="lg:col-span-7 rounded-2xl bg-[#070B14]/95 border border-white/[0.08] p-6 sm:p-7 backdrop-blur-xl space-y-6 shadow-xl">
           {selectedCategory ? (
             <>
               <div className="flex items-start gap-4 pb-4 border-b border-white/[0.06]">
-                <div className="p-3 rounded-xl bg-[#C5A059]/10 border border-[#C5A059]/20 shrink-0">
+                <div className="p-3 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/20 shrink-0">
                   {getCategoryIcon(selectedCategory.icon)}
                 </div>
                 <div>
-                  <h2 className="font-heading text-lg sm:text-xl font-bold text-[#F3EFEA]">
+                  <h2 className="font-sans text-lg sm:text-xl font-bold text-[#F1F5F9]">
                     {selectedCategory.title}
                   </h2>
                   <p className="text-xs text-[#C8C0B8] mt-1 leading-relaxed">
@@ -137,17 +137,17 @@ export const LearnPage: React.FC = () => {
 
               {/* Real World Lure Sample */}
               <div className="space-y-2">
-                <span className="text-[11px] font-mono text-[#C5A059] uppercase tracking-wider font-bold">
+                <span className="text-[11px] font-mono text-[#3B82F6] uppercase tracking-wider font-bold">
                   Typical Bait Quote:
                 </span>
-                <div className="p-3.5 rounded-xl bg-[#050505] border-l-2 border-[#C5A059] text-xs font-mono text-[#E5C378] italic leading-relaxed">
+                <div className="p-3.5 rounded-xl bg-[#04060A] border-l-2 border-[#3B82F6] text-xs font-mono text-[#93C5FD] italic leading-relaxed">
                   {selectedCategory.realExample}
                 </div>
               </div>
 
               {/* Red Flags Checklist */}
               <div className="space-y-2.5">
-                <h4 className="text-xs font-bold text-[#E0D8D0] uppercase tracking-wider flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-[#E2E8F0] uppercase tracking-wider flex items-center gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                   Hallmark Red Flags
                 </h4>
@@ -163,7 +163,7 @@ export const LearnPage: React.FC = () => {
 
               {/* Prevention Rules */}
               <div className="space-y-2.5">
-                <h4 className="text-xs font-bold text-[#E0D8D0] uppercase tracking-wider flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-[#E2E8F0] uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                   How to Protect Yourself
                 </h4>
@@ -178,7 +178,7 @@ export const LearnPage: React.FC = () => {
               </div>
             </>
           ) : (
-            <div className="text-center py-20 text-[#A09890]">
+            <div className="text-center py-20 text-[#94A3B8]">
               Select a scam category from the list to view detailed threat analysis.
             </div>
           )}

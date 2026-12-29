@@ -1,11 +1,6 @@
-/**
- * ScamShield AI — Main Analysis Stage & Detection Input
- * Supports Direct Text/URLs, Single File / PDF Uploads, and Folder Directory Batch Scanning
- */
-
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  Sparkles,
   Globe,
   Mail,
   MessageSquare,
@@ -13,7 +8,6 @@ import {
   ShoppingBag,
   Camera,
   ShieldCheck,
-  ShieldAlert,
   Zap,
   Microscope,
   UploadCloud,
@@ -25,21 +19,11 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-  Cpu,
-  Lock,
-  Layers,
   FileUp,
   FolderUp,
-  RefreshCw,
-  FileCheck,
-  FileSpreadsheet,
-  FileArchive,
   Image as ImageIcon,
   ClipboardPaste,
-  Copy,
-  Check,
-  Search,
-  Fingerprint,
+  AlertCircle,
 } from 'lucide-react';
 import { ContentType, AnalysisMode, ScannedFileItem, AnalysisResult } from '../types';
 import { detectAndMaskPII } from '../utils/piiMasker';
@@ -72,27 +56,30 @@ interface AnalyzePageProps {
   onViewReport: (result: AnalysisResult) => void;
   isAnalyzing: boolean;
   analysisStep: number;
+  analysisError?: string | null;
+  onDismissError?: () => void;
 }
 
-type InputStageMode = 'text' | 'file' | 'folder';
+type WorkspaceTab = 'pdf' | 'image' | 'email' | 'url' | 'folder';
 
 export const AnalyzePage: React.FC<AnalyzePageProps> = ({
   onStartAnalysis,
   onViewReport,
   isAnalyzing,
   analysisStep,
+  analysisError,
+  onDismissError,
 }) => {
-  // Navigation between Text, Single File/PDF, and Folder Batch modes
-  const [activeStageMode, setActiveStageMode] = useState<InputStageMode>('text');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('pdf');
 
-  // Text Mode State
+  // Text / Email / URL state
   const [inputText, setInputText] = useState('');
   const [selectedType, setSelectedType] = useState<ContentType>('auto');
   const [selectedMode, setSelectedMode] = useState<AnalysisMode>('quick');
   const [maskPiiPreview, setMaskPiiPreview] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
 
-  // Single File / PDF State
+  // Single File (PDF / Document / Image) state
   const [selectedFile, setSelectedFile] = useState<{
     file?: File;
     name: string;
@@ -106,123 +93,14 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
     isPreset?: boolean;
   } | null>(null);
 
-  // Paste Feedback Message
   const [pasteFeedback, setPasteFeedback] = useState<string | null>(null);
 
   const showPasteNotification = (msg: string) => {
     setPasteFeedback(msg);
-    setTimeout(() => setPasteFeedback(null), 4000);
+    setTimeout(() => setPasteFeedback(null), 3500);
   };
 
-  // Clipboard Paste Helper for Files and Text
-  const handlePasteFromClipboard = async () => {
-    try {
-      // 1. Try reading clipboard items (images / files)
-      if (navigator.clipboard && navigator.clipboard.read) {
-        const items = await navigator.clipboard.read();
-        for (const item of items) {
-          // Check for image formats
-          const imageType = item.types.find((t) => t.startsWith('image/'));
-          if (imageType) {
-            const blob = await item.getType(imageType);
-            const ext = imageType.split('/')[1] || 'png';
-            const file = new File([blob], `clipboard_image_${Date.now()}.${ext}`, { type: imageType });
-            await handleSingleFileSelect(file);
-            showPasteNotification('📋 Pasted image screenshot from clipboard!');
-            return;
-          }
-
-          // Check for PDF or text format
-          const pdfType = item.types.find((t) => t === 'application/pdf');
-          if (pdfType) {
-            const blob = await item.getType(pdfType);
-            const file = new File([blob], `clipboard_document_${Date.now()}.pdf`, { type: 'application/pdf' });
-            await handleSingleFileSelect(file);
-            showPasteNotification('📋 Pasted PDF document from clipboard!');
-            return;
-          }
-        }
-      }
-
-      // 2. Read as text if no raw file was returned
-      const text = await navigator.clipboard.readText();
-      if (text && text.trim().length > 0) {
-        if (activeStageMode === 'file') {
-          // In file mode, create a simulated text document or switch to text
-          setSelectedFile({
-            name: `clipboard_document_snippet_${new Date().toLocaleTimeString().replace(/:/g, '-')}.txt`,
-            size: text.length * 2,
-            formattedSize: `${(text.length / 500).toFixed(1)} KB`,
-            mime: 'text/plain',
-            category: 'document',
-            textContent: text,
-          });
-          showPasteNotification('📋 Pasted document text content from clipboard!');
-        } else {
-          setInputText(text);
-          showPasteNotification('📋 Pasted text into analysis terminal!');
-        }
-        return;
-      }
-
-      showPasteNotification('Clipboard is empty or unsupported format.');
-    } catch (err) {
-      console.warn('Clipboard read error:', err);
-      // Fallback prompt or guidance
-      showPasteNotification('Use Ctrl+V / Cmd+V to paste directly.');
-    }
-  };
-
-  // Global window paste event listener
-  useEffect(() => {
-    const handleGlobalPaste = (e: ClipboardEvent) => {
-      // Don't intercept if user is typing in standard input field or textarea
-      const target = e.target as HTMLElement;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-        return;
-      }
-
-      const items = e.clipboardData?.items;
-      if (!items) return;
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (item.kind === 'file') {
-          const file = item.getAsFile();
-          if (file) {
-            e.preventDefault();
-            handleSingleFileSelect(file);
-            showPasteNotification(`📋 Ingested pasted file: ${file.name}`);
-            return;
-          }
-        }
-      }
-
-      const text = e.clipboardData?.getData('text');
-      if (text && text.trim().length > 0) {
-        e.preventDefault();
-        if (activeStageMode === 'file') {
-          setSelectedFile({
-            name: `pasted_document_${Date.now()}.txt`,
-            size: text.length * 2,
-            formattedSize: `${(text.length / 500).toFixed(1)} KB`,
-            mime: 'text/plain',
-            category: 'document',
-            textContent: text,
-          });
-          showPasteNotification('📋 Pasted text into Document Scanner!');
-        } else {
-          setInputText(text);
-          showPasteNotification('📋 Pasted text into Scan Terminal!');
-        }
-      }
-    };
-
-    window.addEventListener('paste', handleGlobalPaste);
-    return () => window.removeEventListener('paste', handleGlobalPaste);
-  }, [activeStageMode]);
-
-  // Folder Batch Scan State
+  // Batch Folder state
   const [folderName, setFolderName] = useState<string>('Uploaded Files');
   const [batchFiles, setBatchFiles] = useState<ScannedFileItem[]>([]);
   const [isScanningBatch, setIsScanningBatch] = useState<boolean>(false);
@@ -231,32 +109,20 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
     total: 0,
   });
 
-  // Refs for file & folder inputs
-  const screenshotInputRef = useRef<HTMLInputElement>(null);
+  // Hidden input refs
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const singleFileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const multiFileInputRef = useRef<HTMLInputElement>(null);
 
   const piiCheck = detectAndMaskPII(inputText);
 
-  const typeTabs = [
-    { type: 'auto' as ContentType, label: 'Auto-Detect', icon: Sparkles },
-    { type: 'url' as ContentType, label: 'Website URL', icon: Globe },
-    { type: 'email' as ContentType, label: 'Email', icon: Mail },
-    { type: 'sms' as ContentType, label: 'SMS / WhatsApp', icon: MessageSquare },
-    { type: 'job' as ContentType, label: 'Job Offer', icon: Briefcase },
-    { type: 'product' as ContentType, label: 'Product Listing', icon: ShoppingBag },
-    { type: 'screenshot' as ContentType, label: 'Screenshot / OCR', icon: Camera },
-  ];
-
-  // Handler for text presets
-  const handlePresetSelect = (preset: SamplePreset) => {
-    setInputText(preset.text);
-    setSelectedType(preset.type);
-    setActiveStageMode('text');
+  const handleTabChange = (tab: WorkspaceTab) => {
+    setActiveTab(tab);
+    if (tab === 'email') setSelectedType('email');
+    if (tab === 'url') setSelectedType('url');
   };
 
-  // Handler for Single File / PDF upload
   const handleSingleFileSelect = async (file: File) => {
     const category = getFileCategory(file.name, file.type);
     let base64: string | undefined;
@@ -293,52 +159,134 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
       textContent,
       previewUrl,
     });
-    setActiveStageMode('file');
+    setActiveTab(category === 'image' ? 'image' : 'pdf');
   };
 
-  // Handler for Sample Document Presets
+  const handlePasteFromClipboard = async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imageType = item.types.find((t) => t.startsWith('image/'));
+          if (imageType) {
+            const blob = await item.getType(imageType);
+            const ext = imageType.split('/')[1] || 'png';
+            const file = new File([blob], `clipboard_image_${Date.now()}.${ext}`, { type: imageType });
+            await handleSingleFileSelect(file);
+            showPasteNotification('Image ingested from clipboard.');
+            return;
+          }
+          const pdfType = item.types.find((t) => t === 'application/pdf');
+          if (pdfType) {
+            const blob = await item.getType(pdfType);
+            const file = new File([blob], `clipboard_document_${Date.now()}.pdf`, { type: 'application/pdf' });
+            await handleSingleFileSelect(file);
+            showPasteNotification('PDF document ingested from clipboard.');
+            return;
+          }
+        }
+      }
+
+      const text = await navigator.clipboard.readText();
+      if (text && text.trim().length > 0) {
+        if (activeTab === 'pdf' || activeTab === 'image') {
+          setSelectedFile({
+            name: `clipboard_snippet_${Date.now()}.txt`,
+            size: text.length * 2,
+            formattedSize: `${Math.max(0.1, text.length / 1024).toFixed(1)} KB`,
+            mime: 'text/plain',
+            category: 'document',
+            textContent: text,
+          });
+          showPasteNotification('Text document ingested from clipboard.');
+        } else {
+          setInputText(text);
+          showPasteNotification('Text pasted into analysis input.');
+        }
+        return;
+      }
+
+      showPasteNotification('Clipboard is empty or format is unsupported.');
+    } catch {
+      showPasteNotification('Press Ctrl+V or Cmd+V to paste directly.');
+    }
+  };
+
+  useEffect(() => {
+    const handleGlobalPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.kind === 'file') {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            handleSingleFileSelect(file);
+            showPasteNotification(`Ingested file: ${file.name}`);
+            return;
+          }
+        }
+      }
+
+      const text = e.clipboardData?.getData('text');
+      if (text && text.trim().length > 0) {
+        e.preventDefault();
+        setInputText(text);
+        if (activeTab === 'pdf' || activeTab === 'image' || activeTab === 'folder') {
+          setActiveTab(/^https?:\/\//i.test(text.trim()) ? 'url' : 'email');
+        }
+        showPasteNotification('Pasted text ready for analysis.');
+      }
+    };
+
+    window.addEventListener('paste', handleGlobalPaste);
+    return () => window.removeEventListener('paste', handleGlobalPaste);
+  }, [activeTab]);
+
+  const handlePresetSelect = (preset: SamplePreset) => {
+    setInputText(preset.text);
+    setSelectedType(preset.type);
+    setActiveTab(preset.type === 'url' ? 'url' : 'email');
+  };
+
   const handleSampleDocumentSelect = (preset: SampleDocumentPreset) => {
     setSelectedFile({
       name: preset.sampleFileName,
       size: preset.simulatedText.length * 2,
-      formattedSize: `${(preset.simulatedText.length / 500).toFixed(1)} KB`,
+      formattedSize: `${Math.max(0.1, preset.simulatedText.length / 1024).toFixed(1)} KB`,
       mime: preset.category === 'pdf' ? 'application/pdf' : 'text/plain',
       category: preset.category,
       textContent: preset.simulatedText,
       isPreset: true,
     });
-    setActiveStageMode('file');
+    setActiveTab('pdf');
   };
 
-  // Handler for Folder Directory selection
   const handleFolderSelect = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-
-    // Detect folder name from first item's relative path
     const firstItemPath = (files[0] as any).webkitRelativePath || '';
-    const extractedFolderName = firstItemPath ? firstItemPath.split('/')[0] : 'Scanned Folder';
-    setFolderName(extractedFolderName);
-
+    setFolderName(firstItemPath ? firstItemPath.split('/')[0] : 'Scanned Folder');
     const processed = await processSelectedFiles(files);
     setBatchFiles(processed);
-    setActiveStageMode('folder');
+    setActiveTab('folder');
   };
 
-  // Handler for adding more files to batch
   const handleAddMoreFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const processed = await processSelectedFiles(files);
     setBatchFiles((prev) => [...prev, ...processed]);
   };
 
-  // Batch Scanning Engine (Sequential processing with real-time state updates)
   const handleStartBatchScan = async () => {
     if (isScanningBatch || batchFiles.length === 0) return;
-
     setIsScanningBatch(true);
     const pendingItems = batchFiles.filter((f) => f.status === 'idle');
     const totalToScan = pendingItems.length;
-
     setScanProgress({ current: 0, total: totalToScan });
 
     let count = 0;
@@ -348,14 +296,9 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
       const item = updatedFiles[i];
       if (item.status !== 'idle') continue;
 
-      // Mark analyzing
       item.status = 'analyzing';
       setBatchFiles([...updatedFiles]);
-      setScanProgress({
-        current: count + 1,
-        total: totalToScan,
-        currentFileName: item.name,
-      });
+      setScanProgress({ current: count + 1, total: totalToScan, currentFileName: item.name });
 
       try {
         let textToScan = item.textContent || '';
@@ -378,7 +321,6 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
           }
         }
 
-        // Call backend analysis endpoint
         let endpoint = '/api/analyze';
         let bodyPayload: any = {
           text: textToScan || `[File Attachment: ${item.name}]`,
@@ -402,33 +344,39 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
           body: JSON.stringify(bodyPayload),
         });
 
-        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(`Analysis endpoint returned ${res.status}`);
+        }
 
-        // Synthesize result object
-        const score = typeof data.riskScore === 'number' ? data.riskScore : (item.name.toLowerCase().includes('warrant') || item.name.toLowerCase().includes('refund')) ? 90 : 15;
-        
+        const data = await res.json();
+        if (typeof data.riskScore !== 'number') {
+          throw new Error(data.error || 'No risk score returned from server.');
+        }
+
+        const score = data.riskScore;
         const riskLevel =
           score >= 70
-            ? { level: 'critical' as const, label: 'CRITICAL DANGER', color: '#dc2626', badgeBg: 'rgba(220, 38, 38, 0.2)', borderColor: 'rgba(220, 38, 38, 0.6)', textColor: '#ef4444', description: 'Active malicious attempt.' }
+            ? { level: 'critical' as const, label: 'HIGH RISK', color: '#dc2626', badgeBg: 'rgba(220, 38, 38, 0.14)', borderColor: 'rgba(220, 38, 38, 0.5)', textColor: '#f87171', description: 'Elevated deceptive indicators identified.' }
             : score >= 40
-            ? { level: 'suspicious' as const, label: 'SUSPICIOUS PATTERN', color: '#f97316', badgeBg: 'rgba(249, 115, 22, 0.12)', borderColor: 'rgba(249, 115, 22, 0.35)', textColor: '#fb923c', description: 'Deceptive indicators found.' }
-            : { level: 'low' as const, label: 'LOW RISK / SAFE', color: '#22c55e', badgeBg: 'rgba(34, 197, 94, 0.12)', borderColor: 'rgba(34, 197, 94, 0.35)', textColor: '#4ade80', description: 'No threats detected.' };
+            ? { level: 'suspicious' as const, label: 'SUSPICIOUS', color: '#d97706', badgeBg: 'rgba(217, 119, 6, 0.12)', borderColor: 'rgba(217, 119, 6, 0.45)', textColor: '#fbbf24', description: 'Review carefully before acting.' }
+            : { level: 'low' as const, label: 'LOW RISK', color: '#14b8a6', badgeBg: 'rgba(20, 184, 166, 0.12)', borderColor: 'rgba(20, 184, 166, 0.4)', textColor: '#2dd4bf', description: 'Low risk does not guarantee safety.' };
 
-        const resultObj: AnalysisResult = {
+        item.status = 'done';
+        item.result = {
           id: `batch-${Date.now()}-${i}`,
           score,
           level: riskLevel,
-          confidence: data.confidence || 85,
+          confidence: data.confidence || 80,
           type: item.category === 'pdf' ? 'pdf' : item.category === 'image' ? 'screenshot' : 'file',
           contentTypeDetected: data.contentTypeDetected || `${item.category.toUpperCase()} Inspection`,
-          signals: data.signals || [{ signal: 'File Inspection Complete', finding: `Scanned ${item.name}`, risk: score > 50 ? 'high' : 'safe' }],
+          signals: data.signals || [],
           evidence: data.evidence || [],
-          reasoning: data.reasoning || (score > 50 ? 'Potential fraud patterns identified in file contents.' : 'File appears legitimate with standard structures.'),
+          reasoning: data.reasoning || 'Analysis completed.',
           actions: data.actions || [],
-          verificationSteps: data.verificationSteps || ['Cross-verify source with official portals.'],
-          riskSummary: data.riskSummary || (score > 50 ? `High Risk — ${item.name} contains deceptive fraud indicators.` : `Clean — ${item.name} shows no known threat patterns.`),
+          verificationSteps: data.verificationSteps || ['Verify through official independent channels.'],
+          riskSummary: data.riskSummary || `${riskLevel.label} — ${item.name}`,
           extractedText: data.extractedText || textToScan || null,
-          inputText: `File: ${item.name} (${item.relativePath})\nSize: ${item.formattedSize}\n\n${textToScan || '[Binary/PDF Document Data]'}`,
+          inputText: `File: ${item.name} (${item.relativePath})\nSize: ${item.formattedSize}\n\n${textToScan || '[Binary/PDF Data]'}`,
           timestamp: Date.now(),
           isLikelySafe: score < 40,
           usedAi: Boolean(data.success && !data.fallback),
@@ -442,28 +390,23 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
             sourcePath: item.relativePath,
           },
         };
-
-        item.status = 'done';
-        item.result = resultObj;
-      } catch (err) {
-        console.error('Batch item scan failed:', err);
+      } catch (err: any) {
         item.status = 'error';
-        item.error = 'Failed to analyze file';
+        item.error = err?.message || 'Analysis failed';
       }
 
       count++;
       setScanProgress({ current: count, total: totalToScan });
       setBatchFiles([...updatedFiles]);
-      await new Promise((r) => setTimeout(r, 200));
     }
 
     setIsScanningBatch(false);
   };
 
-  // Scan a single file from the batch list
   const handleScanSingleFileFromBatch = async (targetItem: ScannedFileItem) => {
-    const updated = batchFiles.map((f) => (f.id === targetItem.id ? { ...f, status: 'analyzing' as const } : f));
-    setBatchFiles(updated);
+    setBatchFiles((prev) =>
+      prev.map((f) => (f.id === targetItem.id ? { ...f, status: 'analyzing' as const, error: undefined } : f))
+    );
 
     try {
       let textToScan = targetItem.textContent || '';
@@ -500,29 +443,33 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bodyPayload),
       });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
 
       const data = await res.json();
-      const score = typeof data.riskScore === 'number' ? data.riskScore : (targetItem.name.toLowerCase().includes('warrant') || targetItem.name.toLowerCase().includes('refund')) ? 92 : 12;
+      if (typeof data.riskScore !== 'number') {
+        throw new Error(data.error || 'No risk score returned.');
+      }
 
+      const score = data.riskScore;
       const riskLevel =
         score >= 70
-          ? { level: 'critical' as const, label: 'CRITICAL DANGER', color: '#dc2626', badgeBg: 'rgba(220, 38, 38, 0.2)', borderColor: 'rgba(220, 38, 38, 0.6)', textColor: '#ef4444', description: 'Active threat.' }
+          ? { level: 'critical' as const, label: 'HIGH RISK', color: '#dc2626', badgeBg: 'rgba(220, 38, 38, 0.14)', borderColor: 'rgba(220, 38, 38, 0.5)', textColor: '#f87171', description: 'Elevated deceptive indicators identified.' }
           : score >= 40
-          ? { level: 'suspicious' as const, label: 'SUSPICIOUS PATTERN', color: '#f97316', badgeBg: 'rgba(249, 115, 22, 0.12)', borderColor: 'rgba(249, 115, 22, 0.35)', textColor: '#fb923c', description: 'Deceptive indicators.' }
-          : { level: 'low' as const, label: 'LOW RISK / SAFE', color: '#22c55e', badgeBg: 'rgba(34, 197, 94, 0.12)', borderColor: 'rgba(34, 197, 94, 0.35)', textColor: '#4ade80', description: 'Clean file.' };
+          ? { level: 'suspicious' as const, label: 'SUSPICIOUS', color: '#d97706', badgeBg: 'rgba(217, 119, 6, 0.12)', borderColor: 'rgba(217, 119, 6, 0.45)', textColor: '#fbbf24', description: 'Review carefully before acting.' }
+          : { level: 'low' as const, label: 'LOW RISK', color: '#14b8a6', badgeBg: 'rgba(20, 184, 166, 0.12)', borderColor: 'rgba(20, 184, 166, 0.4)', textColor: '#2dd4bf', description: 'Low risk does not guarantee safety.' };
 
       const resultObj: AnalysisResult = {
         id: `batch-single-${Date.now()}`,
         score,
         level: riskLevel,
-        confidence: data.confidence || 88,
+        confidence: data.confidence || 80,
         type: targetItem.category === 'pdf' ? 'pdf' : 'file',
         contentTypeDetected: data.contentTypeDetected || `${targetItem.category.toUpperCase()} File`,
-        signals: data.signals || [{ signal: 'Scan Complete', finding: `Evaluated ${targetItem.name}`, risk: score > 50 ? 'high' : 'safe' }],
+        signals: data.signals || [],
         evidence: data.evidence || [],
-        reasoning: data.reasoning || (score > 50 ? 'High risk cues detected.' : 'No threats detected.'),
+        reasoning: data.reasoning || 'Analysis completed.',
         actions: data.actions || [],
-        verificationSteps: data.verificationSteps || ['Check official channels.'],
+        verificationSteps: data.verificationSteps || ['Verify through official channels.'],
         riskSummary: data.riskSummary || `${riskLevel.label} — ${targetItem.name}`,
         extractedText: data.extractedText || textToScan || null,
         inputText: `File: ${targetItem.name} (${targetItem.relativePath})\nSize: ${targetItem.formattedSize}`,
@@ -543,31 +490,30 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
       setBatchFiles((prev) =>
         prev.map((f) => (f.id === targetItem.id ? { ...f, status: 'done' as const, result: resultObj } : f))
       );
-    } catch {
+    } catch (err: any) {
       setBatchFiles((prev) =>
-        prev.map((f) => (f.id === targetItem.id ? { ...f, status: 'error' as const } : f))
+        prev.map((f) =>
+          f.id === targetItem.id ? { ...f, status: 'error' as const, error: err?.message || 'Failed to analyze' } : f
+        )
       );
     }
   };
 
-  // Text Form Submission
   const handleTextSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!inputText.trim()) return;
-
     const textToAnalyze = maskPiiPreview ? piiCheck.maskedText : inputText;
+    const inferredType: ContentType = activeTab === 'url' ? 'url' : activeTab === 'email' ? 'email' : selectedType;
 
     onStartAnalysis({
       text: textToAnalyze,
-      type: selectedType,
+      type: inferredType,
       mode: selectedMode,
     });
   };
 
-  // Single File / PDF Submission
   const handleSingleFileSubmit = () => {
     if (!selectedFile) return;
-
     const isPdf = selectedFile.category === 'pdf';
     const isImage = selectedFile.category === 'image';
 
@@ -584,53 +530,61 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
     });
   };
 
-  // Drag and drop handler for dropzones
   const handleGenericDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
 
     if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-      // Check if dropped item is a folder or multiple files
-      const items = e.dataTransfer.items;
-      if (items.length > 1) {
-        // Multiple files dropped -> switch to folder batch
+      if (e.dataTransfer.items.length > 1) {
         handleFolderSelect(e.dataTransfer.files);
         return;
       }
-
-      const item = items[0];
-      const entry = (item as any).webkitGetAsEntry?.();
+      const entry = (e.dataTransfer.items[0] as any).webkitGetAsEntry?.();
       if (entry && entry.isDirectory) {
-        // It's a folder!
         handleFolderSelect(e.dataTransfer.files);
         return;
       }
     }
 
     if (e.dataTransfer.files?.[0]) {
-      const file = e.dataTransfer.files[0];
-      handleSingleFileSelect(file);
+      handleSingleFileSelect(e.dataTransfer.files[0]);
     }
   };
 
-  const pipelineStages = [
-    { title: '1. File & Metadata Analysis', desc: 'Validating MIME headers, binary structure, checksums & creation timestamps' },
-    { title: '2. OCR & Text Extraction', desc: 'Extracting full typographical text stream and OCR character recognition' },
-    { title: '3. Document Structure Analysis', desc: 'Inspecting legal clauses, reference dispatch codes & judicial seals' },
-    { title: '4. Visual & Layout Forensics', desc: 'Analyzing font consistency, pixel distortion & counterfeit emblem overlays' },
-    { title: '5. Company & Contact Verification', desc: 'Cross-checking official registry, hotlines & domain SPF records' },
-    { title: '6. Suspicious-Pattern Detection', desc: 'Evaluating digital arrest threats, advance fee traps & credential harvesting' },
-    { title: '7. AI Reasoning Engine', desc: 'NVIDIA NIM Llama 3.2 Vision + Gemini multi-modal forensic reasoning' },
-    { title: '8. Risk Score & Evidence Calibration', desc: 'Synthesizing evidence quotes, confidence metrics & defense playbook' },
+  const workspaceTabs: Array<{ id: WorkspaceTab; label: string; icon: React.FC<{ className?: string }> }> = [
+    { id: 'pdf', label: 'PDF & Documents', icon: FileText },
+    { id: 'image', label: 'Images & Screenshots', icon: ImageIcon },
+    { id: 'email', label: 'Email & Text', icon: Mail },
+    { id: 'url', label: 'URLs & Links', icon: Globe },
+    { id: 'folder', label: 'Folder Batch', icon: Folder },
+  ];
+
+  const subTypes = [
+    { type: 'auto' as ContentType, label: 'Auto-Detect' },
+    { type: 'email' as ContentType, label: 'Email' },
+    { type: 'sms' as ContentType, label: 'SMS / Messaging' },
+    { type: 'job' as ContentType, label: 'Job Offer' },
+    { type: 'product' as ContentType, label: 'Listing' },
+  ];
+
+  // 5-stage honest cinematic scanning sequence mapped directly to analysisStep (0..4)
+  const scanStages = [
+    { label: 'Content Received', detail: 'Reading input payload and validating format' },
+    { label: 'Initial Inspection', detail: 'Evaluating structure, links, and local forensic signals' },
+    { label: 'Security Examination', detail: 'Submitting content to backend analysis engine' },
+    { label: 'Threat Identification', detail: 'Extracting risk indicators, quotes, and rationale' },
+    { label: 'Final Assessment', detail: 'Preparing classification and recommended actions' },
   ];
 
   return (
-    <div className="relative min-h-[calc(100vh-64px)] pb-24 pt-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-      
-      {/* Hidden File and Folder Inputs */}
+    <section
+      id="analyze"
+      className="relative z-10 py-24 sm:py-32 px-5 sm:px-8 border-t border-slate-200/[0.08] bg-[#05080f]/86"
+    >
+      {/* Hidden inputs */}
       <input
         type="file"
-        ref={screenshotInputRef}
+        ref={imageInputRef}
         accept="image/*"
         className="hidden"
         onChange={(e) => {
@@ -664,718 +618,641 @@ export const AnalyzePage: React.FC<AnalyzePageProps> = ({
         onChange={(e) => handleAddMoreFiles(e.target.files)}
       />
 
-      {/* Hero Header */}
-      <div className="text-center space-y-4 mb-8">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30 text-[#E5C378] text-xs font-semibold tracking-wider uppercase backdrop-blur-md shadow-lg shadow-[#C5A059]/10 animate-fade-in">
-          <span className="w-2 h-2 rounded-full bg-[#C5A059] animate-ping" />
-          <Sparkles className="w-3.5 h-3.5" />
-          Multimodal Fraud & Forensic Verification Engine
-        </div>
+      <div className="max-w-6xl mx-auto">
+        {/* Section Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-3xl mb-12"
+        >
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#60a5fa] mb-4">
+            Analysis Workspace
+          </p>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08] mb-4">
+            Before you trust it. Verify it.
+          </h2>
+          <p className="text-base sm:text-lg text-[#94a3b8] leading-relaxed">
+            Analyze suspicious digital content with one intelligent security platform.
+          </p>
+        </motion.div>
 
-        <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#F3EFEA] leading-[1.15]">
-          Is this link, PDF, or file <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-[#E5C378] via-[#C5A059] to-[#D4AF37] bg-clip-text text-transparent drop-shadow-sm">
-            authentic or a scam?
-          </span>
-        </h1>
-
-        <p className="max-w-2xl mx-auto text-[#A09890] text-sm sm:text-base leading-relaxed">
-          Verify suspicious URLs, fake bank SMS, WhatsApp job offers, forged PDF notices, invoices, or batch-scan entire directories with Gemini AI & forensic heuristics.
-        </p>
-      </div>
-
-      {/* Paste Feedback Toast Notification */}
-      {pasteFeedback && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl glass-panel-gold border border-[#C5A059]/50 shadow-2xl text-xs text-[#F3EFEA] flex items-center gap-3 animate-in slide-in-from-bottom-5">
-          <div className="p-2 rounded-xl bg-[#C5A059] text-black">
-            <ClipboardPaste className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="font-bold block text-[#E5C378]">Clipboard Ingestion</span>
-            <span className="text-[11px] text-[#D4CDC5]">{pasteFeedback}</span>
-          </div>
-          <button
-            onClick={() => setPasteFeedback(null)}
-            className="p-1 text-[#A09890] hover:text-white ml-2"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* Stage Mode Selector (Text / Single File / Folder Batch) */}
-      <div className="flex items-center justify-center mb-6">
-        <div className="inline-flex p-1.5 rounded-2xl glass-panel border border-[#C5A059]/30 shadow-2xl backdrop-blur-2xl gap-1.5">
-          <button
-            type="button"
-            id="mode-tab-text"
-            onClick={() => setActiveStageMode('text')}
-            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
-              activeStageMode === 'text'
-                ? 'bg-gradient-to-r from-[#D4AF37] via-[#C5A059] to-[#A07830] text-black shadow-lg shadow-[#C5A059]/20'
-                : 'text-[#A09890] hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>Text & URLs</span>
-          </button>
-
-          <button
-            type="button"
-            id="mode-tab-file"
-            onClick={() => setActiveStageMode('file')}
-            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
-              activeStageMode === 'file'
-                ? 'bg-gradient-to-r from-[#D4AF37] via-[#C5A059] to-[#A07830] text-black shadow-lg shadow-[#C5A059]/20'
-                : 'text-[#A09890] hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            <span>PDF & Single File</span>
-            {selectedFile && <span className="w-2 h-2 rounded-full bg-emerald-400" />}
-          </button>
-
-          <button
-            type="button"
-            id="mode-tab-folder"
-            onClick={() => {
-              if (batchFiles.length === 0) {
-                folderInputRef.current?.click();
-              } else {
-                setActiveStageMode('folder');
-              }
-            }}
-            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
-              activeStageMode === 'folder'
-                ? 'bg-gradient-to-r from-[#D4AF37] via-[#C5A059] to-[#A07830] text-black shadow-lg shadow-[#C5A059]/20'
-                : 'text-[#A09890] hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Folder className="w-4 h-4" />
-            <span>Folder Batch Scan</span>
-            {batchFiles.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-black/40 text-[10px] font-mono">
-                {batchFiles.length}
-              </span>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 1. TEXT & URLS INPUT MODE */}
-      {/* ========================================================================= */}
-      {activeStageMode === 'text' && (
-        <div className="relative rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-4 sm:p-7 backdrop-blur-2xl shadow-2xl shadow-black/80 animate-in fade-in">
-          
-          {/* Sub-type Tabs */}
-          <div className="flex items-center gap-1.5 pb-4 overflow-x-auto no-scrollbar border-b border-white/[0.06]">
-            {typeTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isSelected = selectedType === tab.type;
-              return (
-                <button
-                  key={tab.type}
-                  id={`tab-btn-${tab.type}`}
-                  type="button"
-                  onClick={() => {
-                    setSelectedType(tab.type);
-                    if (tab.type === 'screenshot') {
-                      screenshotInputRef.current?.click();
-                    }
-                  }}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
-                    isSelected
-                      ? 'bg-[#C5A059]/15 text-[#E5C378] border border-[#C5A059]/40 shadow-sm shadow-[#C5A059]/10'
-                      : 'text-[#A09890] hover:text-[#E0D8D0] hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#C5A059]' : 'text-[#A09890]'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 1-Click Quick Presets */}
-          <div className="pt-4 pb-3 flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] font-mono text-[#A09890] flex items-center gap-1 shrink-0">
-              <Zap className="w-3 h-3 text-[#C5A059]" />
-              Quick Test:
-            </span>
-            {SAMPLE_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                id={`preset-${preset.id}`}
-                type="button"
-                onClick={() => handlePresetSelect(preset)}
-                className={`text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-all hover:scale-102 ${preset.badgeColor}`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          {/* PII Detection Alert Banner */}
-          {piiCheck.hasPII && (
-            <div className="mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-xs text-amber-200 animate-in fade-in">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>
-                  <strong>Sensitive Information Detected:</strong> [{piiCheck.typesFound.join(', ')}]. 
-                  Auto-Masking protects your personal numbers and accounts.
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMaskPiiPreview(!maskPiiPreview)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-100 shrink-0 font-medium transition-colors"
-              >
-                {maskPiiPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{maskPiiPreview ? 'Mask Active' : 'Mask PII'}</span>
-              </button>
-            </div>
-          )}
-
-          {/* Input Textarea & Dropzone Container */}
-          <form onSubmit={handleTextSubmit} className="space-y-4">
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleGenericDrop}
-              className={`relative rounded-xl border transition-all bg-[#050505] ${
-                isDragOver
-                  ? 'border-[#C5A059] bg-[#C5A059]/[0.04] ring-2 ring-[#C5A059]/20'
-                  : 'border-white/[0.09] focus-within:border-[#C5A059]/50 focus-within:ring-1 focus-within:ring-[#C5A059]/20'
-              }`}
-            >
-              <textarea
-                id="main-scan-input"
-                value={maskPiiPreview ? piiCheck.maskedText : inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                placeholder={
-                  selectedType === 'url'
-                    ? 'Paste suspicious website URL (e.g., https://paytm-secure-login.xyz)...'
-                    : selectedType === 'email'
-                    ? 'Paste email subject line, sender address, and body message...'
-                    : selectedType === 'job'
-                    ? 'Paste job offer text, WhatsApp task description, or salary claims...'
-                    : selectedType === 'product'
-                    ? 'Paste e-commerce link, 90% discount offer, or seller details...'
-                    : 'Paste suspicious URL, SMS, WhatsApp message, email, job offer, or drag & drop a file / PDF here...'
-                }
-                rows={5}
-                className="w-full bg-transparent p-4 text-sm sm:text-base text-[#E0D8D0] placeholder:text-[#6E665E] focus:outline-none resize-y min-h-[140px] font-sans leading-relaxed"
-              />
-
-              {/* Bottom Actions inside input */}
-              <div className="flex items-center justify-between px-4 py-2.5 border-t border-white/[0.06] bg-[#0C0B0A]/90 rounded-b-xl text-xs text-[#A09890] backdrop-blur-md">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={handlePasteFromClipboard}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C5A059]/15 hover:bg-[#C5A059]/25 text-[#E5C378] border border-[#C5A059]/30 transition-all font-semibold"
-                    title="Paste text or image from clipboard (Ctrl+V)"
-                  >
-                    <ClipboardPaste className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Paste Clipboard</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => singleFileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] transition-all hover:text-[#E5C378]"
-                  >
-                    <FileUp className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Attach PDF / File</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => screenshotInputRef.current?.click()}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#E0D8D0] border border-white/[0.08] transition-all hover:text-[#E5C378]"
-                  >
-                    <Camera className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Screenshot</span>
-                  </button>
-                </div>
-
-                <span className="font-mono text-[11px] text-[#A09890]">
-                  {inputText.length} / 5,000 chars
-                </span>
-              </div>
-            </div>
-
-            {/* Mode Switch & Analyze Action Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#A09890]">Analysis Mode:</span>
-                <div className="inline-flex bg-[#050505] p-1 rounded-xl border border-white/[0.08]">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMode('quick')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      selectedMode === 'quick'
-                        ? 'bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40 shadow-sm'
-                        : 'text-[#A09890] hover:text-[#E0D8D0]'
-                    }`}
-                  >
-                    <Zap className="w-3 h-3 text-[#C5A059]" />
-                    <span>Quick Scan</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMode('deep')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      selectedMode === 'deep'
-                        ? 'bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40 shadow-sm'
-                        : 'text-[#A09890] hover:text-[#E0D8D0]'
-                    }`}
-                  >
-                    <Microscope className="w-3 h-3 text-[#C5A059]" />
-                    <span>Deep AI Dive</span>
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                id="analyze-submit-btn"
-                disabled={isAnalyzing || !inputText.trim()}
-                className="relative group flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl font-heading font-bold text-sm tracking-wide text-[#050505] bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#9E8043] hover:from-[#D8B469] hover:via-[#E5C378] hover:to-[#B8934A] disabled:opacity-40 disabled:cursor-not-allowed shadow-xl shadow-[#C5A059]/20 hover:shadow-[#C5A059]/35 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0 -translate-x-full group-hover:translate-x-full duration-1000 transition-transform" />
-                <ShieldCheck className="w-4 h-4 text-[#050505] animate-pulse" />
-                <span>{isAnalyzing ? 'Scanning Threat Vectors...' : 'Analyze & Verify Now'}</span>
-                <ArrowRight className="w-4 h-4 text-[#050505] group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 2. PDF & SINGLE FILE UPLOAD MODE */}
-      {/* ========================================================================= */}
-      {activeStageMode === 'file' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="relative rounded-2xl bg-[#0A0A0A]/95 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-2xl shadow-2xl shadow-black/80 space-y-6">
-            
-            {/* Header with Quick Info */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/[0.06]">
+        {/* Explicit Error Banner if real analysis fails */}
+        {analysisError && (
+          <div className="mb-6 p-4 border border-[#dc2626]/50 bg-[#dc2626]/10 flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-[#f87171] shrink-0 mt-0.5" />
               <div>
-                <h2 className="text-lg font-bold text-[#F3EFEA] flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-[#C5A059]" />
-                  Document & PDF Forensic Scanner
-                </h2>
-                <p className="text-xs text-[#A09890] mt-0.5">
-                  Inspect PDF summons, fake IT tax refund notices, employment appointment letters, invoices, and screenshot documents.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={handlePasteFromClipboard}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C5A059]/15 hover:bg-[#C5A059]/25 text-[#E5C378] border border-[#C5A059]/40 text-xs font-semibold transition-all shadow-sm"
-                  title="Paste PDF, image, or text from clipboard (Ctrl+V)"
-                >
-                  <ClipboardPaste className="w-4 h-4 text-[#C5A059]" />
-                  <span>Paste Clipboard</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => singleFileInputRef.current?.click()}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[#E0D8D0] border border-white/10 text-xs font-semibold transition-colors"
-                >
-                  <FileUp className="w-4 h-4 text-[#C5A059]" />
-                  <span>Choose File</span>
-                </button>
+                <p className="text-sm font-medium text-[#fecaca]">Analysis Failed</p>
+                <p className="text-xs text-[#fca5a5]/90 mt-0.5">{analysisError}</p>
               </div>
             </div>
+            {onDismissError && (
+              <button
+                onClick={onDismissError}
+                className="text-[#fca5a5] hover:text-white p-1 cursor-pointer"
+                aria-label="Dismiss error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
 
-            {/* 8-Step Forensic Pipeline Roadmap Banner */}
-            <div className="p-4 rounded-xl bg-black/50 border border-[#C5A059]/20 space-y-2.5">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#C5A059] flex items-center gap-1.5">
-                  <Microscope className="w-3.5 h-3.5 text-[#E5C378]" />
-                  8-Stage Forensic Inspection Pipeline
-                </span>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                  NVIDIA Llama-3.2 NIM + Gemini Enabled
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-center text-[10px]">
-                {[
-                  { n: '1', title: 'Upload & Meta', desc: 'File integrity & hash' },
-                  { n: '2', title: 'OCR & Text', desc: 'Text stream extraction' },
-                  { n: '3', title: 'Structure', desc: 'Headers & judicial seals' },
-                  { n: '4', title: 'Visual & Layout', desc: 'Font & raster distortion' },
-                  { n: '5', title: 'Verification', desc: 'Domain & authority check' },
-                  { n: '6', title: 'Patterns', desc: 'Extortion & trap signatures' },
-                  { n: '7', title: 'AI Reasoning', desc: 'Neural threat evaluation' },
-                  { n: '8', title: 'Risk & Evidence', desc: 'Actionable defense score' },
-                ].map((st) => (
-                  <div key={st.n} className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06] flex flex-col items-center">
-                    <span className="w-4 h-4 rounded-full bg-[#C5A059]/20 text-[#E5C378] font-bold text-[10px] flex items-center justify-center mb-1">
-                      {st.n}
-                    </span>
-                    <span className="font-semibold text-[#E0D8D0] truncate w-full">{st.title}</span>
-                    <span className="text-[#8E877F] text-[9px] truncate w-full">{st.desc}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Document Sample Presets */}
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono text-[#A09890] flex items-center gap-1">
-                <Zap className="w-3 h-3 text-[#C5A059]" />
-                Test with Sample Fraud Documents:
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                {SAMPLE_DOCUMENT_PRESETS.map((preset) => (
+        {/* Architectural Workspace Shell */}
+        <div className="border border-slate-200/12 bg-[#070b14]">
+          {/* Top Underline Navigation Bar */}
+          <div className="flex items-center justify-between gap-4 px-5 sm:px-8 border-b border-slate-200/10 overflow-x-auto">
+            <div className="flex items-center gap-6 sm:gap-7">
+              {workspaceTabs.map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
                   <button
-                    key={preset.id}
+                    key={tab.id}
                     type="button"
-                    onClick={() => handleSampleDocumentSelect(preset)}
-                    className="p-3 rounded-xl bg-black/40 hover:bg-white/[0.04] border border-white/[0.08] hover:border-[#C5A059]/40 text-left transition-all group flex items-start gap-2.5"
+                    id={`mode-tab-${tab.id}`}
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`relative flex items-center gap-2 py-4 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active ? 'text-white' : 'text-[#64748b] hover:text-[#cbd5e1]'
+                    }`}
                   >
-                    <div className="p-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 shrink-0 group-hover:scale-110 transition-transform mt-0.5">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-[#F3EFEA] group-hover:text-[#E5C378] transition-colors truncate">
-                          {preset.name}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#A09890] line-clamp-1 mt-0.5">
-                        {preset.description}
-                      </p>
-                    </div>
+                    <Icon className={`w-4 h-4 ${active ? 'text-[#60a5fa]' : 'text-[#64748b]'}`} />
+                    <span>{tab.label}</span>
+                    {tab.id === 'folder' && batchFiles.length > 0 && (
+                      <span className="text-[11px] font-mono text-[#60a5fa] tabular-nums">
+                        ({batchFiles.length})
+                      </span>
+                    )}
+                    {active && (
+                      <motion.div
+                        layoutId="workspace-tab-underline"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#3b82f6]"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                      />
+                    )}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            {/* Selected File Card or Dropzone */}
-            {selectedFile ? (
-              <div className="p-5 rounded-2xl bg-gradient-to-b from-[#141210] to-[#0A0A0A] border border-[#C5A059]/40 space-y-4 shadow-xl">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="p-3 rounded-xl bg-[#C5A059]/15 border border-[#C5A059]/30 text-[#E5C378] shrink-0 shadow-inner">
-                      {selectedFile.category === 'pdf' ? (
-                        <FileText className="w-6 h-6 text-red-400" />
-                      ) : selectedFile.category === 'image' ? (
-                        <ImageIcon className="w-6 h-6 text-purple-400" />
-                      ) : (
-                        <FileText className="w-6 h-6 text-blue-400" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#C5A059] px-2 py-0.5 rounded bg-[#C5A059]/10 border border-[#C5A059]/30">
-                          {selectedFile.category.toUpperCase()}
-                        </span>
-                        <span className="text-xs text-[#A09890] font-mono">{selectedFile.formattedSize}</span>
-                        {selectedFile.isPreset && (
-                          <span className="text-[10px] text-amber-300 font-mono px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">
-                            Sample Preset
-                          </span>
-                        )}
+            <button
+              type="button"
+              onClick={handlePasteFromClipboard}
+              className="hidden sm:inline-flex items-center gap-2 py-1.5 px-3 text-xs font-medium text-[#cbd5e1] border border-slate-200/15 hover:border-slate-200/35 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              title="Paste file, image, or text from clipboard (Ctrl+V)"
+            >
+              <ClipboardPaste className="w-3.5 h-3.5 text-[#60a5fa]" />
+              <span>Paste Clipboard</span>
+            </button>
+          </div>
+
+          {/* Workspace Content Body */}
+          <div className="p-6 sm:p-8 lg:p-10">
+            {/* ── PDF & DOCUMENT TAB ── */}
+            {activeTab === 'pdf' && (
+              <div className="space-y-8">
+                {selectedFile && selectedFile.category !== 'image' ? (
+                  <div className="border border-slate-200/15 bg-[#05080f] p-6 space-y-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0">
+                        <div className="w-11 h-11 flex items-center justify-center border border-[#3b82f6]/35 bg-[#3b82f6]/10 text-[#60a5fa] shrink-0">
+                          <FileText className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-3 flex-wrap mb-1">
+                            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#60a5fa]">
+                              {selectedFile.category}
+                            </span>
+                            <span className="text-xs font-mono text-[#94a3b8] tabular-nums">
+                              {selectedFile.formattedSize}
+                            </span>
+                            {selectedFile.isPreset && (
+                              <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#fbbf24]">
+                                Simulated Sample
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-base sm:text-lg font-medium text-white break-all">
+                            {selectedFile.name}
+                          </h3>
+                          <p className="text-xs font-mono text-[#64748b] mt-0.5">{selectedFile.mime}</p>
+                        </div>
                       </div>
-                      <h3 className="text-base font-bold text-[#F3EFEA] mt-1 break-all">
-                        {selectedFile.name}
-                      </h3>
-                      <p className="text-xs text-[#706860] font-mono mt-0.5">{selectedFile.mime}</p>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFile(null)}
+                        className="p-2 text-[#64748b] hover:text-white border border-transparent hover:border-slate-200/15 transition-colors cursor-pointer"
+                        aria-label="Remove file"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {selectedFile.textContent && (
+                      <div className="space-y-2">
+                        <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#64748b]">
+                          Document Preview
+                        </p>
+                        <div className="p-4 bg-[#070b14] border border-slate-200/10 font-mono text-xs text-[#cbd5e1] max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+                          {selectedFile.textContent}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200/10">
+                      <span className="text-xs text-[#94a3b8]">
+                        Ready for inspection via document analysis engine.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSingleFileSubmit}
+                        disabled={isAnalyzing}
+                        className="inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#e2e8f0] hover:bg-white text-[#04060a] text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer whitespace-nowrap"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>{isAnalyzing ? 'Analyzing...' : 'Analyze Document'}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedFile(null)}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-[#A09890] hover:text-red-400 transition-colors shrink-0"
-                    title="Remove file"
+                ) : (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(true);
+                    }}
+                    onDragLeave={() => setIsDragOver(false)}
+                    onDrop={handleGenericDrop}
+                    onClick={() => singleFileInputRef.current?.click()}
+                    className={`border border-dashed p-10 sm:p-14 text-center cursor-pointer transition-colors ${
+                      isDragOver
+                        ? 'border-[#3b82f6] bg-[#3b82f6]/[0.06]'
+                        : 'border-slate-200/20 hover:border-slate-200/40 bg-[#05080f]'
+                    }`}
                   >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Extracted / Simulated Document Text Snippet */}
-                {selectedFile.textContent && (
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#A09890]">
-                      Document Content Preview:
-                    </span>
-                    <div className="p-3.5 rounded-xl bg-black/60 border border-white/5 font-mono text-xs text-[#D4CDC5] max-h-40 overflow-y-auto whitespace-pre-wrap leading-relaxed">
-                      {selectedFile.textContent}
+                    <UploadCloud className="w-8 h-8 text-[#60a5fa] mx-auto mb-4 stroke-[1.5]" />
+                    <h3 className="text-base sm:text-lg font-medium text-white mb-1.5">
+                      Drop a PDF or document to inspect
+                    </h3>
+                    <p className="text-sm text-[#94a3b8] max-w-md mx-auto mb-6">
+                      Supports PDF, EML, MSG, TXT, CSV, DOC, and DOCX files. You can also press Ctrl+V to paste directly.
+                    </p>
+                    <div className="flex items-center justify-center gap-3 flex-wrap">
+                      <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e2e8f0] text-[#04060a] text-xs font-semibold">
+                        <FileUp className="w-3.5 h-3.5" />
+                        Select File
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePasteFromClipboard();
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 border border-slate-200/20 text-[#cbd5e1] hover:text-white text-xs font-medium cursor-pointer"
+                      >
+                        <ClipboardPaste className="w-3.5 h-3.5 text-[#60a5fa]" />
+                        Paste Clipboard
+                      </button>
                     </div>
                   </div>
                 )}
 
-                {/* Action Trigger */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-                  <div className="flex items-center gap-2 text-xs text-[#A09890]">
-                    <ShieldCheck className="w-4 h-4 text-[#C5A059]" />
-                    <span>Gemini 3.7 Vision & Document Forensic Inspection Engine ready</span>
+                {/* Sample document quick loaders */}
+                <div className="space-y-3 pt-2 border-t border-slate-200/[0.07]">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#64748b]">
+                    Simulated Sample Documents
+                  </p>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {SAMPLE_DOCUMENT_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => handleSampleDocumentSelect(preset)}
+                        className="p-4 border border-slate-200/10 hover:border-[#3b82f6]/45 bg-[#05080f] text-left transition-colors cursor-pointer group"
+                      >
+                        <p className="text-sm font-medium text-[#e2e8f0] group-hover:text-white mb-1 truncate">
+                          {preset.name}
+                        </p>
+                        <p className="text-xs text-[#64748b] line-clamp-1">{preset.description}</p>
+                      </button>
+                    ))}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={handleSingleFileSubmit}
-                    disabled={isAnalyzing}
-                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-heading font-bold text-sm text-[#050505] bg-gradient-to-r from-[#C5A059] via-[#D4AF37] to-[#9E8043] hover:from-[#D8B469] hover:to-[#B8934A] shadow-xl shadow-[#C5A059]/20 transition-all hover:scale-102"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-black" />
-                    <span>{isAnalyzing ? 'Inspecting Document...' : `Scan "${selectedFile.name}"`}</span>
-                    <ArrowRight className="w-4 h-4 text-black" />
-                  </button>
                 </div>
               </div>
-            ) : (
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragOver(true);
-                }}
-                onDragLeave={() => setIsDragOver(false)}
-                onDrop={handleGenericDrop}
-                onClick={() => singleFileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all ${
-                  isDragOver
-                    ? 'border-[#C5A059] bg-[#C5A059]/10 scale-[1.01]'
-                    : 'border-white/10 hover:border-[#C5A059]/40 bg-black/40 hover:bg-black/60'
-                }`}
-              >
-                <div className="w-14 h-14 rounded-2xl bg-[#C5A059]/10 border border-[#C5A059]/30 flex items-center justify-center mx-auto text-[#E5C378] mb-4 shadow-lg shadow-[#C5A059]/10">
-                  <UploadCloud className="w-7 h-7" />
+            )}
+
+            {/* ── IMAGE & SCREENSHOT TAB ── */}
+            {activeTab === 'image' && (
+              <div className="space-y-6">
+                {selectedFile && selectedFile.category === 'image' ? (
+                  <div className="grid md:grid-cols-12 border border-slate-200/15 bg-[#05080f]">
+                    <div className="md:col-span-6 p-5 border-b md:border-b-0 md:border-r border-slate-200/10 flex items-center justify-center bg-[#04060a]">
+                      {selectedFile.previewUrl ? (
+                        <img
+                          src={selectedFile.previewUrl}
+                          alt={selectedFile.name}
+                          className="max-h-72 w-auto object-contain border border-slate-200/10"
+                        />
+                      ) : (
+                        <ImageIcon className="w-10 h-10 text-[#64748b]" />
+                      )}
+                    </div>
+                    <div className="md:col-span-6 p-6 flex flex-col justify-between gap-6">
+                      <div className="space-y-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#60a5fa]">
+                            Image Attachment
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedFile(null)}
+                            className="text-[#64748b] hover:text-white cursor-pointer"
+                            aria-label="Remove image"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <h3 className="text-base font-medium text-white break-all">{selectedFile.name}</h3>
+                        <p className="text-xs font-mono text-[#94a3b8] tabular-nums">
+                          {selectedFile.formattedSize} • {selectedFile.mime}
+                        </p>
+                        <p className="text-xs text-[#64748b] pt-2 leading-relaxed">
+                          Checks visible text, impersonation cues, payment requests, and potential layout anomalies where supported.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleSingleFileSubmit}
+                        disabled={isAnalyzing}
+                        className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#e2e8f0] hover:bg-white text-[#04060a] text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>{isAnalyzing ? 'Analyzing...' : 'Analyze Image'}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(true);
+                    }}
+                    onDragLeave={() => setIsDragOver(false)}
+                    onDrop={handleGenericDrop}
+                    onClick={() => imageInputRef.current?.click()}
+                    className={`border border-dashed p-10 sm:p-14 text-center cursor-pointer transition-colors ${
+                      isDragOver
+                        ? 'border-[#3b82f6] bg-[#3b82f6]/[0.06]'
+                        : 'border-slate-200/20 hover:border-slate-200/40 bg-[#05080f]'
+                    }`}
+                  >
+                    <Camera className="w-8 h-8 text-[#60a5fa] mx-auto mb-4 stroke-[1.5]" />
+                    <h3 className="text-base sm:text-lg font-medium text-white mb-1.5">
+                      Upload a screenshot or payment receipt
+                    </h3>
+                    <p className="text-sm text-[#94a3b8] max-w-md mx-auto mb-6">
+                      Drop a PNG, JPEG, or WEBP image, browse your device, or press Ctrl+V to paste directly from clipboard.
+                    </p>
+                    <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e2e8f0] text-[#04060a] text-xs font-semibold">
+                      <UploadCloud className="w-3.5 h-3.5" />
+                      Select Image
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── EMAIL & TEXT / URL TABS ── */}
+            {(activeTab === 'email' || activeTab === 'url') && (
+              <form onSubmit={handleTextSubmit} className="space-y-6">
+                {activeTab === 'email' && (
+                  <div className="flex items-center gap-5 overflow-x-auto border-b border-slate-200/[0.07] pb-3">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#64748b] shrink-0">
+                      Context
+                    </span>
+                    {subTypes.map((st) => (
+                      <button
+                        key={st.type}
+                        type="button"
+                        onClick={() => setSelectedType(st.type)}
+                        className={`text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                          selectedType === st.type ? 'text-[#60a5fa]' : 'text-[#94a3b8] hover:text-white'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* PII Alert */}
+                {piiCheck.hasPII && (
+                  <div className="p-3.5 border border-[#d97706]/45 bg-[#d97706]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#fde68a]">
+                    <div className="flex items-center gap-2.5">
+                      <AlertTriangle className="w-4 h-4 text-[#fbbf24] shrink-0" />
+                      <span>
+                        Sensitive data detected ({piiCheck.typesFound.join(', ')}). Redact locally before submitting.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMaskPiiPreview((v) => !v)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#d97706]/50 bg-[#05080f] text-[#fde68a] font-medium shrink-0 cursor-pointer"
+                    >
+                      {maskPiiPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {maskPiiPreview ? 'Masking Active' : 'Mask Sensitive Data'}
+                    </button>
+                  </div>
+                )}
+
+                {/* Input surface */}
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragOver(true);
+                  }}
+                  onDragLeave={() => setIsDragOver(false)}
+                  onDrop={handleGenericDrop}
+                  className={`border transition-colors bg-[#05080f] ${
+                    isDragOver
+                      ? 'border-[#3b82f6]'
+                      : 'border-slate-200/15 focus-within:border-[#3b82f6]/70'
+                  }`}
+                >
+                  {activeTab === 'url' ? (
+                    <div className="flex items-center px-4">
+                      <Globe className="w-4 h-4 text-[#64748b] shrink-0 mr-3" />
+                      <input
+                        id="main-scan-input"
+                        type="text"
+                        value={maskPiiPreview ? piiCheck.maskedText : inputText}
+                        onChange={(e) => setInputText(e.target.value)}
+                        placeholder="https://example-verification-portal.invalid/login"
+                        className="w-full py-4 bg-transparent text-sm sm:text-base font-mono text-white placeholder:text-[#475569] focus:outline-none"
+                      />
+                    </div>
+                  ) : (
+                    <textarea
+                      id="main-scan-input"
+                      value={maskPiiPreview ? piiCheck.maskedText : inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      placeholder="Paste sender headers, email body, message text, or drag a file here..."
+                      rows={6}
+                      className="w-full p-5 bg-transparent text-sm sm:text-base text-[#e2e8f0] placeholder:text-[#475569] focus:outline-none resize-y min-h-[160px] leading-relaxed"
+                    />
+                  )}
+
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-200/[0.08] bg-[#070b14]">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={handlePasteFromClipboard}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#cbd5e1] hover:text-white cursor-pointer"
+                      >
+                        <ClipboardPaste className="w-3.5 h-3.5 text-[#60a5fa]" />
+                        Paste
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => singleFileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#94a3b8] hover:text-white cursor-pointer"
+                      >
+                        <FileUp className="w-3.5 h-3.5" />
+                        Attach File
+                      </button>
+                    </div>
+                    <span className="font-mono text-[11px] text-[#64748b] tabular-nums">
+                      {inputText.length} / 5,000
+                    </span>
+                  </div>
                 </div>
-                <h3 className="text-base font-bold text-[#F3EFEA]">
-                  Drag & drop your PDF, document, or screenshot here
-                </h3>
-                <p className="text-xs text-[#A09890] mt-1 max-w-sm mx-auto">
-                  Supports <strong>.PDF</strong>, <strong>.PNG / .JPG</strong>, <strong>.EML / .MSG</strong> emails, and text documents.
-                </p>
-                <div className="mt-5 flex items-center justify-center gap-3 flex-wrap">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-[#E0D8D0] hover:bg-white/10 transition-colors">
-                    <FileUp className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Browse File on Computer</span>
+
+                {/* Quick sample presets */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-[#64748b] mr-1">
+                    Samples:
+                  </span>
+                  {SAMPLE_PRESETS.filter((p) => (activeTab === 'url' ? p.type === 'url' : p.type !== 'url')).map(
+                    (preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => handlePresetSelect(preset)}
+                        className="text-xs px-2.5 py-1 border border-slate-200/12 text-[#94a3b8] hover:text-white hover:border-slate-200/30 transition-colors cursor-pointer"
+                      >
+                        {preset.label}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                {/* Mode selector & Primary Submit */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200/10">
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs text-[#64748b]">Depth</span>
+                    <div className="inline-flex border border-slate-200/15 bg-[#05080f]">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMode('quick')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                          selectedMode === 'quick'
+                            ? 'bg-[#3b82f6]/15 text-[#93c5fd]'
+                            : 'text-[#64748b] hover:text-white'
+                        }`}
+                      >
+                        <Zap className="w-3.5 h-3.5" />
+                        Standard
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMode('deep')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border-l border-slate-200/15 transition-colors cursor-pointer ${
+                          selectedMode === 'deep'
+                            ? 'bg-[#3b82f6]/15 text-[#93c5fd]'
+                            : 'text-[#64748b] hover:text-white'
+                        }`}
+                      >
+                        <Microscope className="w-3.5 h-3.5" />
+                        Deep Review
+                      </button>
+                    </div>
                   </div>
 
                   <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handlePasteFromClipboard();
-                    }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C5A059]/15 hover:bg-[#C5A059]/25 border border-[#C5A059]/40 text-xs font-bold text-[#E5C378] transition-all shadow-md"
+                    type="submit"
+                    id="analyze-submit-btn"
+                    disabled={isAnalyzing || !inputText.trim()}
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-3 bg-[#e2e8f0] hover:bg-white text-[#04060a] text-sm font-semibold tracking-tight transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
                   >
-                    <ClipboardPaste className="w-3.5 h-3.5 text-[#C5A059]" />
-                    <span>Paste from Clipboard (Ctrl+V)</span>
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>{isAnalyzing ? 'Analyzing...' : 'Analyze Content'}</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
+              </form>
+            )}
+
+            {/* ── FOLDER BATCH TAB ── */}
+            {activeTab === 'folder' && (
+              <div>
+                {batchFiles.length > 0 ? (
+                  <BatchFolderView
+                    folderName={folderName}
+                    files={batchFiles}
+                    isScanningBatch={isScanningBatch}
+                    scanProgress={scanProgress}
+                    onStartBatchScan={handleStartBatchScan}
+                    onScanSingleFile={handleScanSingleFileFromBatch}
+                    onViewReport={onViewReport}
+                    onClearFiles={() => setBatchFiles([])}
+                    onAddMoreFiles={() => multiFileInputRef.current?.click()}
+                    onAddMoreFolder={() => folderInputRef.current?.click()}
+                  />
+                ) : (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(true);
+                    }}
+                    onDragLeave={() => setIsDragOver(false)}
+                    onDrop={handleGenericDrop}
+                    className={`border border-dashed p-12 text-center transition-colors ${
+                      isDragOver
+                        ? 'border-[#3b82f6] bg-[#3b82f6]/[0.06]'
+                        : 'border-slate-200/20 bg-[#05080f]'
+                    }`}
+                  >
+                    <FolderUp className="w-8 h-8 text-[#60a5fa] mx-auto mb-4 stroke-[1.5]" />
+                    <h3 className="text-base sm:text-lg font-medium text-white mb-1.5">
+                      Scan a directory of files
+                    </h3>
+                    <p className="text-sm text-[#94a3b8] max-w-md mx-auto mb-6">
+                      Inspect multiple PDFs, screenshots, invoices, or emails in sequence with summary export.
+                    </p>
+                    <div className="flex items-center justify-center gap-3 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => folderInputRef.current?.click()}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#e2e8f0] hover:bg-white text-[#04060a] text-xs font-semibold cursor-pointer"
+                      >
+                        <Folder className="w-3.5 h-3.5" />
+                        Select Folder
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => multiFileInputRef.current?.click()}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-200/20 text-[#cbd5e1] hover:text-white text-xs font-medium cursor-pointer"
+                      >
+                        <FileUp className="w-3.5 h-3.5" />
+                        Select Multiple Files
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
-      )}
 
-      {/* ========================================================================= */}
-      {/* 3. FOLDER & BATCH SCAN MODE */}
-      {/* ========================================================================= */}
-      {activeStageMode === 'folder' && (
-        <div className="space-y-6 animate-in fade-in">
-          {batchFiles.length > 0 ? (
-            <BatchFolderView
-              folderName={folderName}
-              files={batchFiles}
-              isScanningBatch={isScanningBatch}
-              scanProgress={scanProgress}
-              onStartBatchScan={handleStartBatchScan}
-              onScanSingleFile={handleScanSingleFileFromBatch}
-              onViewReport={onViewReport}
-              onClearFiles={() => setBatchFiles([])}
-              onAddMoreFiles={() => multiFileInputRef.current?.click()}
-              onAddMoreFolder={() => folderInputRef.current?.click()}
-            />
-          ) : (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragOver(true);
-              }}
-              onDragLeave={() => setIsDragOver(false)}
-              onDrop={handleGenericDrop}
-              className={`rounded-2xl border-2 border-dashed p-12 text-center transition-all ${
-                isDragOver
-                  ? 'border-[#C5A059] bg-[#C5A059]/10 scale-[1.01]'
-                  : 'border-white/10 bg-[#0A0A0A]/95'
-              }`}
+        {/* Subtle clipboard toast */}
+        <AnimatePresence>
+          {pasteFeedback && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              className="fixed bottom-6 left-6 z-50 px-4 py-3 border border-slate-200/20 bg-[#070b14] text-xs text-[#e2e8f0] flex items-center gap-2.5"
             >
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#C5A059]/20 to-[#A07830]/10 border border-[#C5A059]/30 flex items-center justify-center mx-auto text-[#E5C378] mb-5 shadow-xl">
-                <FolderUp className="w-8 h-8" />
-              </div>
-              <h2 className="text-xl font-bold text-[#F3EFEA] tracking-tight">
-                Upload Entire Folder for Batch Threat Inspection
-              </h2>
-              <p className="text-xs sm:text-sm text-[#A09890] mt-2 max-w-md mx-auto leading-relaxed">
-                Scan an entire downloads folder, email backup archive, or invoice directory for deceptive documents, malicious scripts, and phishing payloads.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => folderInputRef.current?.click()}
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm text-black bg-gradient-to-r from-[#D4AF37] via-[#C5A059] to-[#A07830] hover:scale-105 transition-all shadow-lg shadow-[#C5A059]/20"
-                >
-                  <Folder className="w-4 h-4" />
-                  <span>Select Folder Directory</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => multiFileInputRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-3 rounded-xl font-semibold text-xs sm:text-sm text-[#E0D8D0] bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-                >
-                  <FileUp className="w-4 h-4 text-[#C5A059]" />
-                  <span>Select Multiple Files</span>
-                </button>
-              </div>
-            </div>
+              <ClipboardPaste className="w-4 h-4 text-[#60a5fa]" />
+              <span>{pasteFeedback}</span>
+            </motion.div>
           )}
-        </div>
-      )}
+        </AnimatePresence>
 
-      {/* Trust & Privacy Guarantees */}
-      <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div className="p-3.5 rounded-xl bg-[#0A0A0A]/80 border border-white/[0.05] hover:border-[#C5A059]/20 transition-all flex flex-col items-center gap-1.5">
-          <Lock className="w-4 h-4 text-[#C5A059]" />
-          <span className="text-xs font-semibold text-[#E0D8D0]">Zero Cloud Storage</span>
-          <span className="text-[11px] text-[#A09890]">Scans stay private to your browser</span>
-        </div>
-        <div className="p-3.5 rounded-xl bg-[#0A0A0A]/80 border border-white/[0.05] hover:border-[#C5A059]/20 transition-all flex flex-col items-center gap-1.5">
-          <EyeOff className="w-4 h-4 text-emerald-400" />
-          <span className="text-xs font-semibold text-[#E0D8D0]">Auto PII Redaction</span>
-          <span className="text-[11px] text-[#A09890]">Masks phone, card & OTP data</span>
-        </div>
-        <div className="p-3.5 rounded-xl bg-[#0A0A0A]/80 border border-white/[0.05] hover:border-[#C5A059]/20 transition-all flex flex-col items-center gap-1.5">
-          <Cpu className="w-4 h-4 text-[#C5A059]" />
-          <span className="text-xs font-semibold text-[#E0D8D0]">Gemini 3.7 Intelligence</span>
-          <span className="text-[11px] text-[#A09890]">Evidence citations & OCR forensic check</span>
-        </div>
-        <div className="p-3.5 rounded-xl bg-[#0A0A0A]/80 border border-white/[0.05] hover:border-[#C5A059]/20 transition-all flex flex-col items-center gap-1.5">
-          <ShieldAlert className="w-4 h-4 text-rose-400" />
-          <span className="text-xs font-semibold text-[#E0D8D0]">Emergency Hotlines</span>
-          <span className="text-[11px] text-[#A09890]">Instant 1930 recovery triggers</span>
-        </div>
-      </div>
+        {/* Honest 5-Stage Cinematic Scanning Modal */}
+        <AnimatePresence>
+          {isAnalyzing && (
+            <motion.div
+              id="analyzing-modal-overlay"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#04060a]/92 p-5"
+            >
+              <div className="relative w-full max-w-lg border border-slate-200/15 bg-[#070b14] p-7 sm:p-9 overflow-hidden">
+                {/* Sweeping inspection beam */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-16 ss-scan-beam-fast"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(59,130,246,0) 0%, rgba(59,130,246,0.16) 80%, rgba(96,165,250,0.6) 100%)',
+                    borderBottom: '1px solid rgba(96,165,250,0.6)',
+                  }}
+                />
 
-      {/* Feature Cards Grid */}
-      <div className="mt-12 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-heading text-lg font-bold text-[#F3EFEA] flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#C5A059]" />
-            What ScamShield AI Verifies
-          </h2>
-          <span className="text-xs text-[#A09890]">Multi-vector fraud defense</span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl bg-[#0A0A0A]/85 border border-white/[0.06] hover:border-[#C5A059]/30 transition-all group">
-            <div className="w-9 h-9 rounded-xl bg-[#C5A059]/10 border border-[#C5A059]/20 flex items-center justify-center text-[#C5A059] mb-3 group-hover:scale-110 transition-transform">
-              <FileText className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-[#F3EFEA] mb-1">PDF & Document Summons</h3>
-            <p className="text-xs text-[#A09890] leading-relaxed">
-              Detects forged police arrest warrants, fake Supreme Court summons, fake IT tax refund notices, and digital arrest extortion letters.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#0A0A0A]/85 border border-white/[0.06] hover:border-[#C5A059]/30 transition-all group">
-            <div className="w-9 h-9 rounded-xl bg-[#C5A059]/10 border border-[#C5A059]/20 flex items-center justify-center text-[#C5A059] mb-3 group-hover:scale-110 transition-transform">
-              <Folder className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-[#F3EFEA] mb-1">Folder & Batch Scanning</h3>
-            <p className="text-xs text-[#A09890] leading-relaxed">
-              Upload whole folders and directories to batch-scan documents, receipts, invoices, and scripts with live threat stats and CSV export.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#0A0A0A]/85 border border-white/[0.06] hover:border-[#C5A059]/30 transition-all group">
-            <div className="w-9 h-9 rounded-xl bg-[#C5A059]/10 border border-[#C5A059]/20 flex items-center justify-center text-[#C5A059] mb-3 group-hover:scale-110 transition-transform">
-              <Globe className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-[#F3EFEA] mb-1">URLs & Phishing Domains</h3>
-            <p className="text-xs text-[#A09890] leading-relaxed">
-              Typosquatting detection (SBI/Paytm lookalikes), suspicious TLDs (.xyz, .top), SSL certificate validity, and raw IP paths.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Analysis Loading Overlay Modal with Real-Time Pipeline Progress */}
-      {isAnalyzing && (
-        <div
-          id="analyzing-modal-overlay"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 animate-in fade-in duration-200"
-        >
-          <div className="w-full max-w-md bg-[#0A0A0A] border border-[#C5A059]/40 rounded-2xl p-6 shadow-2xl shadow-[#C5A059]/15 text-center relative overflow-hidden">
-            
-            {/* Cyber Radar Graphic in Gold */}
-            <div className="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-2 border-[#C5A059]/20" />
-              <div className="absolute inset-2 rounded-full border border-[#C5A059]/40 border-t-[#E5C378] animate-spin" />
-              <div className="absolute inset-4 rounded-full border border-[#9E8043]/30 border-b-[#C5A059] animate-spin" style={{ animationDirection: 'reverse' }} />
-              <ShieldCheck className="w-7 h-7 text-[#C5A059] animate-pulse" />
-            </div>
-
-            <h3 className="font-heading text-lg font-bold text-[#F3EFEA] mb-1">
-              Neural Threat Analysis in Progress
-            </h3>
-            <p className="text-xs text-[#A09890] mb-6">
-              Cross-referencing forensic heuristic rule engines and Gemini AI verification...
-            </p>
-
-            {/* Pipeline Stage Indicators */}
-            <div className="space-y-2.5 text-left">
-              {pipelineStages.map((stage, idx) => {
-                const isDone = analysisStep > idx;
-                const isCurrent = analysisStep === idx;
-
-                return (
-                  <div
-                    key={idx}
-                    className={`flex items-center gap-3 p-2.5 rounded-xl border transition-all duration-300 ${
-                      isDone
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                        : isCurrent
-                        ? 'bg-[#C5A059]/15 border-[#C5A059]/40 text-[#E5C378] shadow-md shadow-[#C5A059]/10'
-                        : 'bg-white/[0.02] border-white/[0.05] text-[#7E7770] opacity-60'
-                    }`}
-                  >
-                    <div className="shrink-0">
-                      {isDone ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      ) : isCurrent ? (
-                        <div className="w-4 h-4 rounded-full border-2 border-[#C5A059] border-t-transparent animate-spin" />
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border border-slate-700" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold leading-tight">{stage.title}</p>
-                      <p className="text-[10px] text-[#A09890] truncate">{stage.desc}</p>
-                    </div>
+                <div className="relative z-10 space-y-6">
+                  <div>
+                    <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#60a5fa] mb-2">
+                      Active Inspection
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
+                      Examining submitted content
+                    </h3>
+                    <p className="text-xs text-[#94a3b8] mt-1">
+                      Progress reflects live verification steps. Results appear once processing completes.
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
 
-    </div>
+                  {/* Thin progress bar */}
+                  <div className="h-[2px] w-full bg-slate-200/10 overflow-hidden">
+                    <div
+                      className="h-full bg-[#3b82f6] transition-all duration-300"
+                      style={{ width: `${Math.min(100, ((analysisStep + 1) / scanStages.length) * 100)}%` }}
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    {scanStages.map((stage, idx) => {
+                      const isDone = analysisStep > idx;
+                      const isCurrent = analysisStep === idx;
+                      return (
+                        <div
+                          key={stage.label}
+                          className={`flex items-start gap-3.5 py-2 border-b border-slate-200/[0.06] last:border-b-0 transition-opacity ${
+                            isDone || isCurrent ? 'opacity-100' : 'opacity-40'
+                          }`}
+                        >
+                          <div className="mt-0.5 shrink-0">
+                            {isDone ? (
+                              <CheckCircle2 className="w-4 h-4 text-[#14b8a6]" />
+                            ) : isCurrent ? (
+                              <div className="w-4 h-4 rounded-full border-2 border-[#3b82f6] border-t-transparent animate-spin" />
+                            ) : (
+                              <div className="w-4 h-4 rounded-full border border-slate-600" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className={`text-sm font-medium ${isCurrent ? 'text-white' : isDone ? 'text-[#cbd5e1]' : 'text-[#64748b]'}`}>
+                              {`0${idx + 1} — ${stage.label}`}
+                            </p>
+                            <p className="text-xs text-[#64748b]">{stage.detail}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
   );
 };

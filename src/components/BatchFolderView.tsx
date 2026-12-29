@@ -105,14 +105,14 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
       case 'archive':
         return <FileArchive className="w-5 h-5 text-amber-400" />;
       default:
-        return <FileCode className="w-5 h-5 text-[#A09890]" />;
+        return <FileCode className="w-5 h-5 text-[#94A3B8]" />;
     }
   };
 
   const getRiskPill = (item: ScannedFileItem) => {
     if (item.status === 'analyzing') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40 text-xs font-semibold animate-pulse">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/40 text-xs font-semibold animate-pulse">
           <RefreshCw className="w-3 h-3 animate-spin" />
           Analyzing...
         </span>
@@ -128,7 +128,7 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
     }
     if (item.status === 'idle') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 text-[#A09890] border border-white/10 text-xs font-medium">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 text-[#94A3B8] border border-white/10 text-xs font-medium">
           Queued
         </span>
       );
@@ -185,22 +185,22 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Folder Header Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#1E1C1A]/90 to-[#141210]/95 border border-[#C5A059]/30 p-5 sm:p-6 shadow-2xl backdrop-blur-xl">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#101723]/90 to-[#0B1019]/95 border border-[#3B82F6]/30 p-5 sm:p-6 shadow-2xl backdrop-blur-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#C5A059]/20 to-[#A07830]/10 border border-[#C5A059]/40 flex items-center justify-center shrink-0 shadow-inner">
-              <Folder className="w-6 h-6 text-[#E5C378]" />
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#3B82F6]/20 to-[#1D4ED8]/10 border border-[#3B82F6]/40 flex items-center justify-center shrink-0 shadow-inner">
+              <Folder className="w-6 h-6 text-[#93C5FD]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#C5A059] px-2 py-0.5 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#3B82F6] px-2 py-0.5 rounded-full bg-[#3B82F6]/10 border border-[#3B82F6]/30">
                   Folder Directory Batch
                 </span>
-                <span className="text-xs text-[#A09890]">
+                <span className="text-xs text-[#94A3B8]">
                   {totalFiles} file{totalFiles !== 1 ? 's' : ''} loaded
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-[#F3EFEA] tracking-tight mt-1 truncate max-w-lg">
+              <h2 className="text-xl sm:text-2xl font-black text-[#F1F5F9] tracking-tight mt-1 truncate max-w-lg">
                 {folderName}
               </h2>
             </div>
@@ -213,15 +213,15 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
               disabled={isScanningBatch || pendingFiles.length === 0}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg ${
                 isScanningBatch
-                  ? 'bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40 cursor-wait'
+                  ? 'bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/40 cursor-wait'
                   : pendingFiles.length === 0
-                  ? 'bg-white/5 text-[#A09890] border border-white/10 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-[#D4AF37] via-[#C5A059] to-[#A07830] hover:from-[#E5C378] hover:to-[#B8860B] text-black shadow-[#C5A059]/20 hover:scale-[1.02]'
+                  ? 'bg-white/5 text-[#94A3B8] border border-white/10 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#1D4ED8] hover:from-[#93C5FD] hover:to-[#1D4ED8] text-white shadow-[#3B82F6]/20 hover:scale-[1.02]'
               }`}
             >
               {isScanningBatch ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-[#E5C378]" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#93C5FD]" />
                   <span>Scanning Batch ({scanProgress.current}/{scanProgress.total})...</span>
                 </>
               ) : (
@@ -235,10 +235,10 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
             {completedFiles.length > 0 && (
               <button
                 onClick={handleExportCsv}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E0D8D0] border border-white/10 text-xs font-semibold transition-colors"
+                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E2E8F0] border border-white/10 text-xs font-semibold transition-colors"
                 title="Export batch report to CSV"
               >
-                <Download className="w-4 h-4 text-[#C5A059]" />
+                <Download className="w-4 h-4 text-[#3B82F6]" />
                 <span className="hidden sm:inline">Export CSV</span>
               </button>
             )}
@@ -257,20 +257,20 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
         {/* Progress Bar when scanning */}
         {isScanningBatch && (
           <div className="mt-5 space-y-2 pt-4 border-t border-white/10 animate-in fade-in">
-            <div className="flex items-center justify-between text-xs text-[#E0D8D0]">
+            <div className="flex items-center justify-between text-xs text-[#E2E8F0]">
               <span className="flex items-center gap-2">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#C5A059]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#3B82F6]" />
                 <span>
                   Inspecting: <strong className="text-white">{scanProgress.currentFileName || 'Processing...'}</strong>
                 </span>
               </span>
-              <span className="font-mono text-[#E5C378]">
+              <span className="font-mono text-[#93C5FD]">
                 {Math.round((scanProgress.current / (scanProgress.total || 1)) * 100)}% ({scanProgress.current}/{scanProgress.total})
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#C5A059] to-[#E5C378] transition-all duration-300 rounded-full"
+                className="h-full bg-gradient-to-r from-[#3B82F6] to-[#93C5FD] transition-all duration-300 rounded-full"
                 style={{ width: `${Math.round((scanProgress.current / (scanProgress.total || 1)) * 100)}%` }}
               />
             </div>
@@ -280,28 +280,28 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
         {/* Stats Matrix Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/10">
           <div className="p-3.5 rounded-xl bg-black/40 border border-white/5">
-            <p className="text-xs text-[#A09890] font-medium">Scanned / Total</p>
+            <p className="text-xs text-[#94A3B8] font-medium">Scanned / Total</p>
             <p className="text-xl sm:text-2xl font-black text-white font-mono mt-1">
-              {completedFiles.length} <span className="text-xs text-[#A09890] font-sans font-normal">/ {totalFiles}</span>
+              {completedFiles.length} <span className="text-xs text-[#94A3B8] font-sans font-normal">/ {totalFiles}</span>
             </p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-black/40 border border-white/5">
-            <p className="text-xs text-[#A09890] font-medium">Threats Detected</p>
+            <p className="text-xs text-[#94A3B8] font-medium">Threats Detected</p>
             <p className={`text-xl sm:text-2xl font-black font-mono mt-1 ${threatFiles.length > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-              {threatFiles.length} <span className="text-xs font-sans font-normal text-[#A09890]">files</span>
+              {threatFiles.length} <span className="text-xs font-sans font-normal text-[#94A3B8]">files</span>
             </p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-black/40 border border-white/5">
-            <p className="text-xs text-[#A09890] font-medium">Clean / Safe</p>
+            <p className="text-xs text-[#94A3B8] font-medium">Clean / Safe</p>
             <p className="text-xl sm:text-2xl font-black text-emerald-400 font-mono mt-1">
-              {safeFiles.length} <span className="text-xs font-sans font-normal text-[#A09890]">files</span>
+              {safeFiles.length} <span className="text-xs font-sans font-normal text-[#94A3B8]">files</span>
             </p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-black/40 border border-white/5">
-            <p className="text-xs text-[#A09890] font-medium">Highest Threat</p>
+            <p className="text-xs text-[#94A3B8] font-medium">Highest Threat</p>
             <p className={`text-xl sm:text-2xl font-black font-mono mt-1 ${maxScore >= 70 ? 'text-red-400' : maxScore >= 40 ? 'text-amber-400' : 'text-emerald-400'}`}>
               {completedFiles.length > 0 ? `${maxScore}/100` : '—'}
             </p>
@@ -317,8 +317,8 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
             onClick={() => setSelectedFilter('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
               selectedFilter === 'all'
-                ? 'bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/40'
-                : 'text-[#A09890] hover:text-white'
+                ? 'bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/40'
+                : 'text-[#94A3B8] hover:text-white'
             }`}
           >
             All Files ({files.length})
@@ -328,7 +328,7 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
               selectedFilter === 'threats'
                 ? 'bg-red-500/20 text-red-300 border border-red-500/40'
-                : 'text-[#A09890] hover:text-white'
+                : 'text-[#94A3B8] hover:text-white'
             }`}
           >
             Threats ({threatFiles.length})
@@ -338,7 +338,7 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
               selectedFilter === 'safe'
                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                : 'text-[#A09890] hover:text-white'
+                : 'text-[#94A3B8] hover:text-white'
             }`}
           >
             Safe ({safeFiles.length})
@@ -348,7 +348,7 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
               selectedFilter === 'pending'
                 ? 'bg-white/10 text-white'
-                : 'text-[#A09890] hover:text-white'
+                : 'text-[#94A3B8] hover:text-white'
             }`}
           >
             Pending ({pendingFiles.length})
@@ -358,35 +358,35 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
         {/* Search & Add buttons */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-60">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#A09890]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search file name or path..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-[#706860] focus:border-[#C5A059]/50 focus:outline-none"
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-black/40 border border-white/10 text-xs text-white placeholder-[#64748B] focus:border-[#3B82F6]/50 focus:outline-none"
             />
           </div>
 
           <button
             onClick={onAddMoreFiles}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E0D8D0] border border-white/10 text-xs font-semibold shrink-0 transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E2E8F0] border border-white/10 text-xs font-semibold shrink-0 transition-colors"
           >
-            <FileUp className="w-3.5 h-3.5 text-[#C5A059]" />
+            <FileUp className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>Add Files</span>
           </button>
         </div>
       </div>
 
       {/* Files List / Table */}
-      <div className="rounded-2xl bg-[#141210]/90 border border-white/10 overflow-hidden shadow-xl backdrop-blur-md">
+      <div className="rounded-2xl bg-[#0B1019]/90 border border-white/10 overflow-hidden shadow-xl backdrop-blur-md">
         {filteredFiles.length === 0 ? (
           <div className="text-center py-16 px-4 space-y-3">
-            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-[#A09890]">
+            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-[#94A3B8]">
               <Search className="w-6 h-6" />
             </div>
-            <p className="text-sm font-semibold text-[#F3EFEA]">No files match your search filter</p>
-            <p className="text-xs text-[#A09890]">Try clearing the search query or selecting a different tab filter.</p>
+            <p className="text-sm font-semibold text-[#F1F5F9]">No files match your search filter</p>
+            <p className="text-xs text-[#94A3B8]">Try clearing the search query or selecting a different tab filter.</p>
           </div>
         ) : (
           <div className="divide-y divide-white/5">
@@ -402,16 +402,16 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
                   </div>
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-bold text-[#F3EFEA] truncate max-w-xs sm:max-w-md">
+                      <p className="text-sm font-bold text-[#F1F5F9] truncate max-w-xs sm:max-w-md">
                         {item.name}
                       </p>
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/10 text-[#A09890]">
+                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/10 text-[#94A3B8]">
                         {item.extension || item.category}
                       </span>
-                      <span className="text-xs text-[#A09890]">{item.formattedSize}</span>
+                      <span className="text-xs text-[#94A3B8]">{item.formattedSize}</span>
                     </div>
 
-                    <p className="text-xs text-[#706860] font-mono truncate max-w-sm sm:max-w-lg">
+                    <p className="text-xs text-[#64748B] font-mono truncate max-w-sm sm:max-w-lg">
                       {item.relativePath}
                     </p>
 
@@ -431,7 +431,7 @@ export const BatchFolderView: React.FC<BatchFolderViewProps> = ({
                     {item.result ? (
                       <button
                         onClick={() => onViewReport(item.result!)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#C5A059]/10 hover:bg-[#C5A059]/20 text-[#E5C378] border border-[#C5A059]/30 text-xs font-semibold transition-all hover:scale-105"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#3B82F6]/10 hover:bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/30 text-xs font-semibold transition-all hover:scale-105"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Inspect Report</span>

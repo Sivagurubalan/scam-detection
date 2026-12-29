@@ -412,42 +412,53 @@ export default function App() {
       <main className="relative z-10">
         {currentPage === 'home' && (
           <>
-            {/* ── CINEMATIC 3D HERO (Scenes 01–05, immediately interactive) ── */}
+            {/* ── ANIMATED CINEMATIC INTRO PAGE (FIRST) ── */}
             <section
               id="home"
               className="relative min-h-screen flex flex-col justify-between pt-24 pb-10 px-5 sm:px-8"
             >
               <div className="max-w-7xl w-full mx-auto flex-1 flex items-center">
                 <div className="max-w-2xl">
-                  {/* Scene 04 — Brand Reveal */}
+                  {/* Brand Reveal with animated rule */}
                   <motion.div
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                    className="mb-7 space-y-1.5"
+                    transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                    className="mb-7 space-y-2"
                   >
-                    <p className="text-[11px] font-mono uppercase tracking-[0.28em] text-[#60a5fa]">
-                      ScamShield
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <motion.span
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ transformOrigin: 'left center' }}
+                        className="inline-block w-8 h-[1.5px] bg-[#3b82f6]"
+                      />
+                      <p className="text-[11px] font-mono uppercase tracking-[0.28em] text-[#60a5fa]">
+                        ScamShield
+                      </p>
+                    </div>
                     <p className="text-xs sm:text-sm font-medium tracking-[0.04em] text-[#94a3b8]">
                       See Through the Deception.
                     </p>
                   </motion.div>
 
-                  {/* Scene 05 — Main Hero Headline */}
-                  <motion.h1
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.78, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="text-[2.6rem] sm:text-6xl lg:text-[4.25rem] font-semibold tracking-[-0.03em] text-white leading-[1.04] mb-6"
-                  >
-                    Not Everything Online Deserves Your Trust.
-                  </motion.h1>
+                  {/* Animated Headline Reveal */}
+                  <div className="overflow-hidden mb-6">
+                    <motion.h1
+                      initial={{ opacity: 0, y: 36 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.82, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="text-[2.6rem] sm:text-6xl lg:text-[4.25rem] font-semibold tracking-[-0.03em] text-white leading-[1.04]"
+                    >
+                      Not Everything Online Deserves Your Trust.
+                    </motion.h1>
+                  </div>
 
                   <motion.p
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.72, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
                     className="text-base sm:text-lg text-[#94a3b8] leading-relaxed max-w-xl mb-10"
                   >
                     Identify suspicious documents, fraudulent emails, deceptive images, and
@@ -456,9 +467,9 @@ export default function App() {
 
                   {/* Primary & Secondary CTAs */}
                   <motion.div
-                    initial={{ opacity: 0, y: 14 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.65, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.65, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
                     className="flex flex-col sm:flex-row sm:items-center gap-4"
                   >
                     <button
@@ -479,25 +490,33 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Quiet bottom anchor line */}
-              <div className="max-w-7xl w-full mx-auto pt-12 flex items-center justify-between text-xs text-[#64748b] border-t border-slate-200/[0.07]">
+              {/* Quiet bottom anchor line with subtle animated scroll cue */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.8 }}
+                className="max-w-7xl w-full mx-auto pt-12 flex items-center justify-between text-xs text-[#64748b] border-t border-slate-200/[0.07]"
+              >
                 <p className="tracking-tight">
                   Your Digital World. Protected by Intelligence.
                 </p>
                 <button
-                  onClick={() => handleJumpToSection('threats')}
+                  onClick={() => handleJumpToSection('analyze')}
                   className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#94a3b8] hover:text-white transition-colors cursor-pointer"
                 >
-                  <span>Scroll</span>
-                  <ArrowDown className="w-3.5 h-3.5" />
+                  <span>Scroll to Analyze</span>
+                  <motion.span
+                    animate={{ y: [0, 3, 0] }}
+                    transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
+                    className="inline-flex"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </motion.span>
                 </button>
-              </div>
+              </motion.div>
             </section>
 
-            {/* ── SIMULATED THREAT DETECTION SHOWCASE ── */}
-            <ThreatShowcase onJumpToAnalyze={() => handleJumpToSection('analyze')} />
-
-            {/* ── MAIN SCAMSHIELD ANALYSIS WORKSPACE ── */}
+            {/* ── MAIN SCAMSHIELD ANALYSIS WORKSPACE (SECOND) ── */}
             <AnalyzePage
               onStartAnalysis={handleStartAnalysis}
               onViewReport={(res) => {
@@ -510,6 +529,9 @@ export default function App() {
               analysisError={analysisError}
               onDismissError={() => setAnalysisError(null)}
             />
+
+            {/* ── PROTECTION: SIMULATED THREAT DETECTION SHOWCASE (THIRD) ── */}
+            <ThreatShowcase onJumpToAnalyze={() => handleJumpToSection('analyze')} />
 
             {/* ── THREE-STAGE HOW IT WORKS ── */}
             <section

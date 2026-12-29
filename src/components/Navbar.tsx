@@ -44,10 +44,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       },
     },
     {
-      key: 'how',
-      label: 'How It Works',
-      active: currentPage === 'how',
-      onClick: () => onJumpToSection('how'),
+      key: 'analyze',
+      label: 'Analyze',
+      active: currentPage === 'report',
+      onClick: () => onJumpToSection('analyze'),
     },
     {
       key: 'protection',
@@ -56,10 +56,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       onClick: () => onJumpToSection('threats'),
     },
     {
-      key: 'analyze',
-      label: 'Analyze',
-      active: currentPage === 'report',
-      onClick: () => onJumpToSection('analyze'),
+      key: 'how',
+      label: 'How It Works',
+      active: currentPage === 'how',
+      onClick: () => onJumpToSection('how'),
     },
     {
       key: 'about',
